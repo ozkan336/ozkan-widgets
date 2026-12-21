@@ -21,7 +21,8 @@
         "android.permission.POST_NOTIFICATIONS",
         "android.permission.VIBRATE",
         "android.permission.SCHEDULE_EXACT_ALARM",
-        "android.permission.RECEIVE_BOOT_COMPLETED"
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "com.android.alarm.permission.SET_ALARM"
       ],
       "blockedPermissions": [
         "android.permission.SYSTEM_ALERT_WINDOW",

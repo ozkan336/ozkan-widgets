@@ -17,6 +17,7 @@ yüzden minimum tutulur.
 - VIBRATE
 - SCHEDULE_EXACT_ALARM
 - RECEIVE_BOOT_COMPLETED
+- com.android.alarm.permission.SET_ALARM (Saat uygulamasında zamanlayıcı başlatmak için; Özkan onayladı)
 
 **Yeni izin eklemek YASAK.** Bir özellik yeni izin gerektiriyorsa kod yazmadan
 ÖNCE Özkan'a sor; izni, nedenini ve bankanın bunu nasıl görebileceğini açıkla.
