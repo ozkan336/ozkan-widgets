@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="egg_ground">#261D10</color>
+    <color name="egg_ink">#FFF3DD</color>
+    <color name="egg_soft">#D3C3A4</color>
+    <color name="egg_box">#3A2D18</color>
+    <color name="egg_accent">#F2A33A</color>
+    <color name="egg_on_accent">#261D10</color>
+    <color name="egg_white">#F4EEE2</color>
+</resources>

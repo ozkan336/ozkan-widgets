@@ -67,7 +67,17 @@ atlama veya silme.
 - Yeni widget: `src/widgets/` altına bileşen ekle, `widget-task-handler.tsx`'teki
   `nameToWidget`'a kaydet, `app.json`'daki `react-native-android-widget`
   plugin'inin `widgets` listesine ekle.
-- Saat'te zamanlayıcı: widget `OPEN_URI` ile `ozkanwidgets://timer?s=<saniye>&m=<etiket>`
-  açar; `plugins/withClockTimer.js` bunu görünmez `TimerActivity`'ye (exported=false)
-  bağlar, o da SET_TIMER gönderir. Süre 30–1800 sn ile sınırlı. Örnek: `EggWidget.tsx`.
+- **Native kod:** `native/android/java/**` ve `native/android/res/**`, prebuild'de
+  `plugins/withNativeAndroid.js` ile projeye kopyalanır ve manifest'e eklenir.
+  - `TimerActivity` (exported=false): görünmez aracı ekran, Saat'e SET_TIMER gönderir.
+    JS widget'ları `OPEN_URI` ile `ozkanwidgets://timer?s=<saniye>&m=<etiket>` açarak kullanır
+    (30–1800 sn).
+  - **Yumurta widget'ı native'dir** (`native/android/java/egg/`): Android'in kendi widget
+    sistemi + RemoteViews; canlı geri sayım için Chronometer, durum SharedPreferences'ta,
+    boyuta göre 5 düzen (FLAT/SMALL/WIDE/TALL/LARGE). Layout'ların çoğu
+    `native/gen_layouts.py` ile üretilir; layout değiştirirsen script'i güncelleyip çalıştır.
+  - RemoteViews'ta bir layout'ta olmayan bir view id'sine dokunmak widget'ı bozar:
+    Java'nın dokunduğu her id, o boyutun layout'unda olmalı.
+  - Kütüphane (`react-native-android-widget`) widget'ları resim olarak çizer; saniye saniye
+    akan sayaç, durum geçişleri gerekiyorsa native yaz.
 - Expo API'leri her SDK'da değişir; `AGENTS.md`'deki talimata uy, ezberden yazma.

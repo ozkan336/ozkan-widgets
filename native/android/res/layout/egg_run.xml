@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/egg_bg_root"
+    android:orientation="vertical"
+    android:padding="16dp">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+        <TextView
+            android:id="@+id/egg_run_name"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textColor="@color/egg_soft"
+            android:textSize="15sp"
+            android:layout_weight="1" />
+        <ImageView
+            android:id="@+id/egg_run_action"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@drawable/egg_bg_circle"
+            android:contentDescription="Durdur"
+            android:padding="8dp"
+            android:src="@drawable/ic_egg_close" />
+    </LinearLayout>
+    <FrameLayout
+        android:id="@+id/egg_run_fill"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+    <Chronometer
+        android:id="@+id/egg_run_chrono"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:includeFontPadding="false"
+        android:textColor="@color/egg_ink"
+        android:textSize="48sp"
+        android:textStyle="bold" />
+    <TextView
+        android:id="@+id/egg_run_done"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:text="Hazır"
+        android:textColor="@color/egg_ink"
+        android:textSize="48sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+    <TextView
+        android:id="@+id/egg_run_meta"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:textColor="@color/egg_soft"
+        android:textSize="13sp"
+        android:layout_marginTop="4dp" />
+    <ImageView
+        android:id="@+id/egg_run_art"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="12dp"
+        android:layout_weight="1"
+        android:scaleType="fitCenter" />
+</LinearLayout>

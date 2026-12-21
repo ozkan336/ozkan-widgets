@@ -59,17 +59,6 @@
               "targetCellHeight": 1,
               "resizeMode": "horizontal|vertical",
               "updatePeriodMillis": 0
-            },
-            {
-              "name": "Egg",
-              "label": "Yumurta",
-              "description": "Kıvama basınca Saat'te zamanlayıcı başlar",
-              "minWidth": "110dp",
-              "minHeight": "70dp",
-              "targetCellWidth": 3,
-              "targetCellHeight": 2,
-              "resizeMode": "horizontal|vertical",
-              "updatePeriodMillis": 0
             }
           ]
         }
@@ -77,7 +66,7 @@
       "expo-notifications",
       "expo-build-properties",
       "./plugins/withReleaseSigning",
-      "./plugins/withClockTimer"
+      "./plugins/withNativeAndroid"
     ]
   }
 }

@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/egg_bg_root"
+    android:orientation="vertical"
+    android:padding="16dp">
+    <TextView
+        android:id="@+id/egg_home_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="10dp"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:text="Yumurta"
+        android:textColor="@color/egg_ink"
+        android:textSize="26sp"
+        android:textStyle="bold" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+        <LinearLayout
+            android:id="@+id/egg_tile_hot"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/egg_bg_accent"
+            android:orientation="vertical"
+            android:padding="12dp">
+            <ImageView
+                android:id="@+id/egg_tile_hot_glyph"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/ic_egg_flame" />
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+            <TextView
+                android:id="@+id/egg_tile_hot_name"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="2"
+                android:text="Kaynar su"
+                android:textColor="@color/egg_on_accent"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/egg_tile_hot_note"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:includeFontPadding="false"
+                android:maxLines="2"
+                android:text="Atınca başlat"
+                android:textColor="@color/egg_on_accent"
+                android:textSize="14sp" />
+        </LinearLayout>
+        <FrameLayout android:layout_width="8dp" android:layout_height="match_parent" />
+        <LinearLayout
+            android:id="@+id/egg_tile_cold"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/egg_bg_box"
+            android:orientation="vertical"
+            android:padding="12dp">
+            <ImageView
+                android:id="@+id/egg_tile_cold_glyph"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/ic_egg_drop" />
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+            <TextView
+                android:id="@+id/egg_tile_cold_name"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="2"
+                android:text="Soğuk su"
+                android:textColor="@color/egg_ink"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/egg_tile_cold_note"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:includeFontPadding="false"
+                android:maxLines="2"
+                android:text="Kaynayınca başlat"
+                android:textColor="@color/egg_ink"
+                android:textSize="14sp" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>
