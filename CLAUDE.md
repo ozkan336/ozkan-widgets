@@ -67,4 +67,7 @@ atlama veya silme.
 - Yeni widget: `src/widgets/` altına bileşen ekle, `widget-task-handler.tsx`'teki
   `nameToWidget`'a kaydet, `app.json`'daki `react-native-android-widget`
   plugin'inin `widgets` listesine ekle.
+- Saat'te zamanlayıcı: widget `OPEN_URI` ile `ozkanwidgets://timer?s=<saniye>&m=<etiket>`
+  açar; `plugins/withClockTimer.js` bunu görünmez `TimerActivity`'ye (exported=false)
+  bağlar, o da SET_TIMER gönderir. Süre 30–1800 sn ile sınırlı. Örnek: `EggWidget.tsx`.
 - Expo API'leri her SDK'da değişir; `AGENTS.md`'deki talimata uy, ezberden yazma.
