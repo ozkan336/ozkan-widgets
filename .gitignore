@@ -39,3 +39,14 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# İmza anahtarları ve şifreler ASLA commit edilmez
+*.keystore
+*.jks
+*.base64
+*.base64.txt
+keystore*.txt
+*KEYSTORE*
+keystore.properties
+*.apk
+*.aab
