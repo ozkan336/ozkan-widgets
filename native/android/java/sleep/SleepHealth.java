@@ -22,6 +22,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.concurrent.Executor;
 
 /** Health Connect'ten (Android 14+, sistemin kendi API'si) son gecelerin uykusunu okur. Hiçbir yere göndermez. */
@@ -70,6 +71,8 @@ final class SleepHealth {
     /** Okunamadıysa eldeki geceler kalır, sadece ekran tazelenir. */
     private static void fail(Context c, Exception e, Done done) {
         Log.w(TAG, "Health Connect okunamadı", e);
+        SleepStore.trace(c, 0, "", e instanceof HealthConnectException ? "kod " + ((HealthConnectException) e).getErrorCode() : e.getClass().getSimpleName());
+        if (SleepStore.raw(c).isEmpty()) SleepStore.save(c, SleepStore.READ_ERROR, null);
         SleepWidgetProvider.updateAll(c);
         done.done(false, false);
     }
@@ -148,6 +151,9 @@ final class SleepHealth {
                         List<Session> sessions = new ArrayList<>();
                         for (SleepSessionRecord r : response.getRecords()) sessions.add(session(r));
                         Map<Long, SleepStore.Night> nights = nightsOf(sessions, zone);
+                        TreeSet<String> sources = new TreeSet<>();
+                        for (Session s : sessions) sources.add(s.source.contains("fitbit") ? "Google Health" : s.source);
+                        SleepStore.trace(c, sessions.size(), String.join(", ", sources), "");
                         String before = SleepStore.raw(c);
                         SleepStore.save(c, SleepStore.OK, nights);
                         SleepWidgetProvider.updateAll(c);

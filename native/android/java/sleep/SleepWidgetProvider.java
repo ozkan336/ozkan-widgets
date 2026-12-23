@@ -97,7 +97,7 @@ public class SleepWidgetProvider extends AppWidgetProvider {
         RemoteViews v = new RemoteViews(c.getPackageName(), LAYOUT[size]);
         boolean ok = s.status == SleepStore.OK;
 
-        v.setTextViewText(R.id.sleep_hero, ok ? units(SleepStore.span(s.debt)) : s.status == SleepStore.NO_PERMISSION ? "İzin ver" : s.status == SleepStore.NO_DATA ? "Veri yok" : "Olmuyor");
+        v.setTextViewText(R.id.sleep_hero, ok ? units(SleepStore.span(s.debt)) : s.status == SleepStore.NO_PERMISSION ? "İzin ver" : s.status == SleepStore.NO_DATA ? "Veri yok" : s.status == SleepStore.READ_ERROR ? "Okunamadı" : "Olmuyor");
         if (size != MINI && size != FLAT) v.setTextViewText(R.id.sleep_sub, sub(s, size == LOW || size == TALL));
         if (size != MINI && size != LOW) bars(v, s);
 
@@ -150,6 +150,8 @@ public class SleepWidgetProvider extends AppWidgetProvider {
                 return narrow ? "Dokun ve aç" : "Dokun, uyku iznini aç";
             case SleepStore.NO_DATA:
                 return "Google Health'i bağla";
+            case SleepStore.READ_ERROR:
+                return narrow ? "Dokun ve bak" : "Dokun, sebebine bak";
             case SleepStore.UNSUPPORTED:
                 return "Android 14 gerekir";
             default:
