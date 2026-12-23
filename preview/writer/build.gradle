@@ -1,0 +1,4 @@
+plugins { id 'com.android.application' }
+android { namespace 'com.ozkan.sleepwriter'; compileSdk 36
+  defaultConfig { applicationId 'com.ozkan.sleepwriter'; minSdk 34; targetSdk 36; versionCode 1; versionName '1' }
+  compileOptions { sourceCompatibility 17; targetCompatibility 17 } }

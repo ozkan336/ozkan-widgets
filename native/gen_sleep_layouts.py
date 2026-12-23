@@ -66,14 +66,14 @@ def chart(w="match_parent", h="0dp", weight="1", scale=False):
     plot = "<FrameLayout " + attrs(id="@+id/sleep_chart", **size("0dp", "match_parent", "1")) + ">\n" + box("horizontal", bars) + "\n" + line + "\n</FrameLayout>"
     kids = [plot]
     if scale:
-        kids.append(box("vertical", [gap("match_parent", "0dp", NEED_AT - 14), text("sleep_need_tag", 13, "sleep_soft", h="0dp", weight="28", gravity="end|center_vertical"),
-                                     gap("match_parent", "0dp", 100 - NEED_AT - 14)], w="42dp"))
+        kids.append(box("vertical", [gap("match_parent", "0dp", NEED_AT - 14), text("sleep_need_tag", 13, "sleep_soft", h="0dp", weight="28", gravity="end|center_vertical", paddingStart="6dp"),
+                                     gap("match_parent", "0dp", 100 - NEED_AT - 14)], w="54dp"))
     return box("horizontal", kids, w=w, h=h, weight=weight)
 
 
 def days():
     return box("horizontal", [box("horizontal", [text(f"sleep_day_{i}", 13, "sleep_soft", w="0dp", h="match_parent", weight="1", gravity="center") for i in range(14)], w="0dp", weight="1"),
-                              gap("42dp", "match_parent")], h="16dp")
+                              gap("54dp", "match_parent")], h="16dp")
 
 
 def fact(i, stacked):

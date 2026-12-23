@@ -1,0 +1,11 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+  <uses-permission android:name="android.permission.health.READ_SLEEP"/>
+  <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND"/>
+  <application android:label="Özkan Widgets">
+    <activity android:name=".sleep.SleepActivity" android:exported="false" android:theme="@android:style/Theme.DeviceDefault.NoActionBar" android:launchMode="singleTask" android:taskAffinity="" android:excludeFromRecents="true"/>
+    <activity-alias android:name=".sleep.HealthPermissionUsage" android:targetActivity=".sleep.SleepActivity" android:exported="true" android:permission="android.permission.START_VIEW_PERMISSION_USAGE"><intent-filter><action android:name="android.intent.action.VIEW_PERMISSION_USAGE"/><category android:name="android.intent.category.HEALTH_PERMISSIONS"/></intent-filter></activity-alias>
+    <service android:name=".sleep.SleepSyncJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE"/>
+    <receiver android:name=".sleep.SleepWidgetProvider" android:exported="false" android:label="@string/sleep_widget_label"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/sleep_widget_info"/></receiver>
+  </application>
+</manifest>

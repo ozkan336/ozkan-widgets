@@ -113,15 +113,19 @@ public class SleepWidgetProvider extends AppWidgetProvider {
                 LocalDate d = LocalDate.ofEpochDay(s.anchor - (SleepStore.NIGHTS - 1 - i));
                 v.setTextViewText(DAY[i], d.getDayOfWeek().getDisplayName(TextStyle.NARROW, TR));
             }
-            fact(v, 0, "Bu gece yatış", tonight ? SleepStore.clock(s.bed) : "Belli değil");
-            fact(v, 1, "Öyle yatarsan borç", tonight ? SleepStore.span(s.debtAfter) : "Belli değil");
+            fact(v, 0, "Bu gece yatış", tonight ? SleepStore.clock(s.bed) : "Henüz yok");
+            fact(v, 1, "Yatarsan borç", tonight ? SleepStore.span(s.debtAfter) : "Henüz yok");
             fact(v, 2, ok && s.count < SleepStore.NIGHTS ? s.count + " gece ortalaması" : "Ortalama uyku", ok ? SleepStore.span(s.average) : "Yok");
         }
         if (size == TALL || size == TALL_HIGH) {
-            fact(v, 0, "Bu gece yatış", tonight ? SleepStore.clock(s.bed) : "Belli değil");
+            fact(v, 0, "Bu gece yatış", tonight ? SleepStore.clock(s.bed) : "Henüz yok");
             fact(v, 1, "Ortalama", ok ? SleepStore.span(s.average) : "Yok");
             fact(v, 2, "İhtiyaç", SleepStore.span(s.need));
             v.setViewVisibility(R.id.sleep_fact_2, size == TALL ? View.GONE : View.VISIBLE);
+        }
+
+        if ((size == TALL || size == TALL_HIGH || size == LARGE) && !tonight && Build.VERSION.SDK_INT >= 31) {
+            v.setColor(R.id.sleep_fact_value_0, "setTextColor", R.color.sleep_soft);
         }
 
         PendingIntent open = PendingIntent.getActivity(c, 700, new Intent(c, SleepActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);

@@ -38,9 +38,9 @@
 <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="74" />
 </LinearLayout>
 </FrameLayout>
-<LinearLayout android:layout_width="42dp" android:layout_height="match_parent" android:orientation="vertical" android:baselineAligned="false">
+<LinearLayout android:layout_width="54dp" android:layout_height="match_parent" android:orientation="vertical" android:baselineAligned="false">
 <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="12" />
-<TextView android:id="@+id/sleep_need_tag" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="28" android:gravity="end|center_vertical" android:includeFontPadding="false" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="13sp" android:autoSizeStepGranularity="0.5sp" android:textColor="@color/sleep_soft" />
+<TextView android:id="@+id/sleep_need_tag" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="28" android:gravity="end|center_vertical" android:includeFontPadding="false" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="13sp" android:autoSizeStepGranularity="0.5sp" android:textColor="@color/sleep_soft" android:paddingStart="6dp" />
 <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="60" />
 </LinearLayout>
 </LinearLayout>
