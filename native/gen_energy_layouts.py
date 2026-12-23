@@ -81,8 +81,8 @@ LAYOUTS = {
     "energy_wide_low": root("horizontal", [box("vertical", [label(weight="2"), hero(weight="4"), sub(weight="2")], w="0dp", weight="9"), gap("14dp", "match_parent"),
                                            box("vertical", [chart(h="0dp", weight="1"), gap(h="6dp"), rate("32dp")], w="0dp", weight="11")], 16, 10),
     # 4x2
-    "energy_wide": root("vertical", [box("horizontal", [box("vertical", [label(h="20dp"), hero(weight="1")], w="0dp", weight="11"), gap("12dp", "match_parent"), turns(w="0dp", weight="9")], h="0dp", weight="14"),
-                                     gap(h="6dp"), chart(h="0dp", weight="10"), hours(), gap(h="6dp"), rate("34dp")], 18, 14),
+    "energy_wide": root("vertical", [box("horizontal", [box("vertical", [label(h="20dp"), hero(weight="1")], w="0dp", weight="11"), gap("12dp", "match_parent"), turns(w="0dp", weight="9")], h="0dp", weight="16"),
+                                     gap(h="6dp"), chart(h="0dp", weight="9"), hours(), gap(h="6dp"), rate("34dp")], 18, 12),
     # 2x4
     "energy_tall": root("vertical", [header(), hero(weight="10"), turns(h="0dp", weight="9"), gap(h="8dp"), chart(h="0dp", weight="14"), hours(), gap(h="8dp"), ask(), gap(h="4dp"), rate("38dp")], 14, 14),
     # 4x4
