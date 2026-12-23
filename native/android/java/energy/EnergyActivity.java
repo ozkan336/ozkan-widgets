@@ -2,6 +2,7 @@ package com.ozkan.widgets.energy;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.TimePickerDialog;
 import android.content.Context;
 import android.content.Intent;
@@ -14,10 +15,17 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.provider.Settings;
+import android.text.InputFilter;
+import android.text.InputType;
+import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
+import android.view.WindowManager;
+import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -29,7 +37,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
 
-/** Widget'a dokununca açılır: izinler, büyük eğri, puanlama, bugünün etkenleri, öğrenme durumu, nabız sıklığı testi. */
+/** Widget'a dokununca açılır: izinler, büyük eğri, puanlama, etiketler, bugünün etkenleri, öğrenme durumu, nabız sıklığı testi. */
 public class EnergyActivity extends Activity {
     private LinearLayout page;
     private boolean asked, busy;
@@ -156,14 +164,14 @@ public class EnergyActivity extends Activity {
             add(rating(f), 12);
             add(text("1 bitik, 5 zımba gibi. Yanlış bastıysan 15 dakika içinde doğrusuna bas; aynısına basarsan silinir. 15 dakikadan sonra her basış yeni kayıt.", 13, R.color.sleep_soft, false), 8);
 
-            asking();
             tagging();
 
             add(text("Şu anı ne etkiliyor", 17, R.color.sleep_ink, true), 28);
             if (f.reasons.isEmpty()) add(text("Belirgin bir etken yok, eğri uyku saatinden geliyor.", 15, R.color.sleep_soft, false), 12);
-            for (EnergyModel.Reason r : f.reasons) row(EnergyWidgetProvider.reason(r), EnergyWidgetProvider.signed(r.points));
+            for (EnergyModel.Reason r : f.reasons) row(EnergyWidgetProvider.reason(this, r), EnergyWidgetProvider.signed(r.points));
 
             learning(f);
+            asking();
         }
         pulse();
         add(text("Sağlık verin ve puanların sadece bu telefonda durur. Dışarı giden tek istek Çerkezköy'ün hava tahmini.", 13, R.color.sleep_soft, false), 24);
@@ -237,39 +245,140 @@ public class EnergyActivity extends Activity {
 
     private void tagging() {
         long now = System.currentTimeMillis();
+        List<EnergyStore.Tag> tags = EnergyStore.tags(this);
         List<EnergyModel.Event> all = EnergyStore.events(this);
-        add(text("Ne yapıyorsun?", 17, R.color.sleep_ink, true), 28);
-        for (int r = 0; r < 2; r++) {
-            LinearLayout row = new LinearLayout(this);
-            for (int i = r * 3; i < r * 3 + 3; i++) {
-                int tag = i;
-                boolean on = EnergyStore.active(all, i, now);
-                TextView b = text(EnergyModel.TAG_NAME[i], 15, on ? R.color.sleep_on_accent : R.color.sleep_ink, true);
-                b.setGravity(Gravity.CENTER);
-                b.setBackground(round(on ? R.color.energy_now : R.color.sleep_box, 16));
-                b.setOnClickListener(v -> {
-                    EnergyWidgetProvider.tag(this, tag);
-                    draw();
-                });
-                LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, dp(48), 1);
-                if (i % 3 > 0) p.setMarginStart(dp(8));
-                row.addView(b, p);
-            }
-            add(row, r == 0 ? 12 : 8);
-        }
-        add(text("Spor, şekerleme, oyun ve müzikte bitince bir daha bas. Kafein ve yemekte tek dokunuş yeter. Unuttuğunu da sonradan ekleyebilirsin: bas, sonra aşağıda saatine dokunup düzelt.", 13, R.color.sleep_soft, false), 8);
+        add(text("Etiketler", 17, R.color.sleep_ink, true), 28);
+        add(text(tags.isEmpty() ? "Enerjini etkileyen ne varsa kendin yaz: spor, kahve, duş, halı saha. Birkaç kullanımdan sonra sende ne yaptığını öğrenir."
+            : "Yaparken bas; süren bir şeyse bitince yine bas. Adını değiştirmek ya da silmek için basılı tut.", 13, R.color.sleep_soft, false), 8);
 
+        LinearLayout row = null;
+        for (int i = 0; i <= tags.size(); i++) {
+            EnergyStore.Tag tag = i < tags.size() ? tags.get(i) : null;
+            boolean on = tag != null && EnergyStore.active(all, tag.id, now);
+            TextView b = text(tag == null ? "+ Yeni etiket" : tag.name, 15, on ? R.color.sleep_on_accent : tag == null ? R.color.energy_now : R.color.sleep_ink, true);
+            b.setGravity(Gravity.CENTER);
+            b.setSingleLine(true);
+            b.setEllipsize(TextUtils.TruncateAt.END);
+            b.setPadding(dp(10), 0, dp(10), 0);
+            b.setBackground(round(on ? R.color.energy_now : R.color.sleep_box, 16));
+            b.setOnClickListener(v -> {
+                if (tag == null) create();
+                else tap(tag);
+            });
+            if (tag != null) b.setOnLongClickListener(v -> {
+                manage(tag);
+                return true;
+            });
+            if (i % 2 == 0) {
+                row = new LinearLayout(this);
+                add(row, i == 0 ? 12 : 8);
+            }
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, dp(48), 1);
+            if (i % 2 == 1) p.setMarginStart(dp(8));
+            row.addView(b, p);
+        }
+        if (tags.size() % 2 == 0) {
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, dp(48), 1);
+            p.setMarginStart(dp(8));
+            row.addView(new View(this), p);
+        }
+
+        boolean first = true;
         for (int i = all.size() - 1; i >= 0; i--) {
             EnergyModel.Event e = all.get(i);
             if (now - e.start > EnergyModel.DAY) break;
-            LinearLayout row = new LinearLayout(this);
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            row.addView(text(EnergyModel.TAG_NAME[e.tag], 15, R.color.sleep_soft, false), new LinearLayout.LayoutParams(0, -2, 1));
-            row.addView(chip(EnergyWidgetProvider.clock(e.start), EnergyModel.TAG_NAME[e.tag] + " başlangıcını değiştir", v -> pick(e, true)));
-            if (e.session()) row.addView(chip(e.end > 0 ? EnergyWidgetProvider.clock(e.end) : e.running(now) ? "sürüyor" : "bitiş?", EnergyModel.TAG_NAME[e.tag] + " bitişini değiştir", v -> pick(e, false)));
-            row.addView(chip("Sil", EnergyModel.TAG_NAME[e.tag] + " kaydını sil", v -> replace(e, null)));
-            add(row, 8);
+            if (first) add(text("Son 24 saat. Saati düzeltmek için üstüne dokun.", 13, R.color.sleep_soft, false), 16);
+            first = false;
+            String name = EnergyStore.tagName(this, e.tag);
+            LinearLayout line = new LinearLayout(this);
+            line.setGravity(Gravity.CENTER_VERTICAL);
+            TextView title = text(name, 15, R.color.sleep_soft, false);
+            title.setSingleLine(true);
+            title.setEllipsize(TextUtils.TruncateAt.END);
+            line.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
+            line.addView(chip(EnergyWidgetProvider.clock(e.start), name + " başlangıcını değiştir", v -> pick(e, true)));
+            if (e.timed) line.addView(chip(e.end > 0 ? EnergyWidgetProvider.clock(e.end) : e.running(now) ? "sürüyor" : "bitiş?", name + " bitişini değiştir", v -> pick(e, false)));
+            line.addView(chip("Sil", name + " kaydını sil", v -> replace(e, null)));
+            add(line, 8);
         }
+    }
+
+    private void tap(EnergyStore.Tag tag) {
+        Toast.makeText(this, EnergyStore.tap(this, tag, System.currentTimeMillis()), Toast.LENGTH_SHORT).show();
+        EnergyWidgetProvider.tagged(this);
+        draw();
+    }
+
+    private EditText nameBox(String value) {
+        EditText name = new EditText(this);
+        name.setHint("Adı, ör. Halı saha");
+        name.setText(value);
+        name.setSingleLine(true);
+        name.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        name.setFilters(new InputFilter[] {new InputFilter.LengthFilter(EnergyStore.NAME_MAX)});
+        return name;
+    }
+
+    private void create() {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(24), dp(12), dp(24), 0);
+        EditText name = nameBox("");
+        box.addView(name);
+        RadioGroup kind = new RadioGroup(this);
+        RadioButton timed = new RadioButton(this), once = new RadioButton(this);
+        timed.setText("Süren: spor, oyun gibi");
+        once.setText("Anlık: kahve, yemek gibi");
+        timed.setId(View.generateViewId());
+        once.setId(View.generateViewId());
+        for (RadioButton b : new RadioButton[] {timed, once}) {
+            b.setTextSize(16);
+            b.setMinHeight(dp(48));
+            kind.addView(b);
+        }
+        kind.check(timed.getId());
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
+        p.topMargin = dp(8);
+        box.addView(kind, p);
+        AlertDialog d = new AlertDialog.Builder(this).setTitle("Yeni etiket").setView(box)
+            .setPositiveButton("Ekle ve kaydet", (x, w) -> created(name, timed.isChecked(), true))
+            .setNegativeButton("Sadece ekle", (x, w) -> created(name, timed.isChecked(), false))
+            .create();
+        if (d.getWindow() != null) d.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
+        d.show();
+        name.requestFocus();
+    }
+
+    private void created(EditText name, boolean timed, boolean start) {
+        int before = EnergyStore.tags(this).size();
+        EnergyStore.Tag tag = EnergyStore.add(this, name.getText().toString(), timed);
+        if (tag == null) {
+            Toast.makeText(this, before >= EnergyModel.TAGS ? "En çok " + EnergyModel.TAGS + " etiket olur, önce birini sil" : "Etikete bir ad yaz", Toast.LENGTH_SHORT).show();
+        } else if (start && !EnergyStore.active(EnergyStore.events(this), tag.id, System.currentTimeMillis())) {
+            tap(tag); // zaten sürüyorsa dokunuş onu bitirirdi
+            return;
+        }
+        draw();
+    }
+
+    private void manage(EnergyStore.Tag tag) {
+        LinearLayout box = new LinearLayout(this);
+        box.setPadding(dp(24), dp(12), dp(24), 0);
+        EditText name = nameBox(tag.name);
+        box.addView(name, new LinearLayout.LayoutParams(-1, -2));
+        new AlertDialog.Builder(this).setTitle(tag.name).setView(box)
+            .setPositiveButton("Adını değiştir", (x, w) -> {
+                if (!EnergyStore.rename(this, tag, name.getText().toString())) Toast.makeText(this, "Bu ad boş ya da başka etikette var", Toast.LENGTH_SHORT).show();
+                EnergyWidgetProvider.tagged(this);
+                draw();
+            })
+            .setNegativeButton("Sil", (x, w) -> new AlertDialog.Builder(this).setTitle(tag.name + " silinsin mi?").setMessage("Bütün kayıtları ve öğrenilen etkisi de gider.")
+                .setPositiveButton("Sil", (y, z) -> {
+                    EnergyStore.delete(this, tag);
+                    EnergyWidgetProvider.tagged(this);
+                    draw();
+                }).setNegativeButton("Vazgeç", null).show())
+            .show();
     }
 
     private TextView chip(String label, String says, View.OnClickListener onClick) {
@@ -320,7 +429,7 @@ public class EnergyActivity extends Activity {
         if (!start && t <= e.start) t = at.plusDays(1).toInstant().toEpochMilli();
         long from = start ? t : e.start, to = start ? e.end : t;
         if (to > now || to > 0 && (to <= from || to - from > EnergyModel.DAY / 2)) return null;
-        return new EnergyModel.Event(e.tag, from, to);
+        return new EnergyModel.Event(e.tag, e.timed, from, to);
     }
 
     private void learning(EnergyModel.Forecast f) {
@@ -343,11 +452,11 @@ public class EnergyActivity extends Activity {
         }
         int[] uses = new int[EnergyModel.TAGS];
         for (EnergyModel.Event e : EnergyStore.events(this)) uses[e.tag]++;
-        for (int i = 0; i < EnergyModel.TAGS; i++) {
-            if (uses[i] == 0) continue;
-            String during = effect(w, sd, EnergyModel.BASE + 2 * i), after = effect(w, sd, EnergyModel.BASE + 2 * i + 1);
-            row(EnergyModel.TAG_NAME[i] + ", " + uses[i] + " kez", during == null && after == null ? "öğreniyor"
-                : (during == null ? "" : (EnergyModel.TYPICAL[i] > 0 ? "sırasında " : "ilk saat ") + during) + (during != null && after != null ? ", " : "") + (after == null ? "" : "sonra " + after));
+        for (EnergyStore.Tag t : EnergyStore.tags(this)) {
+            if (uses[t.id] == 0) continue;
+            String during = effect(w, sd, EnergyModel.BASE + 2 * t.id), after = effect(w, sd, EnergyModel.BASE + 2 * t.id + 1);
+            row(t.name + ", " + uses[t.id] + " kez", during == null && after == null ? "öğreniyor"
+                : (during == null ? "" : (t.timed ? "sırasında " : "ilk saat ") + during) + (during != null && after != null ? ", " : "") + (after == null ? "" : "sonra " + after));
         }
         if (all.size() < EnergyModel.LEARNED_AT) add(text("İlk " + EnergyModel.LEARNED_AT + " puana kadar eğri çoğunlukla genel uyku modeline dayanır. Günün farklı saatlerinde puan verirsen daha hızlı öğrenir.", 13, R.color.sleep_soft, false), 12);
         for (int i = all.size() - 1; i >= Math.max(0, all.size() - 5); i--) {

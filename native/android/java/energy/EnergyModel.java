@@ -25,12 +25,10 @@ public final class EnergyModel {
     /** Buraya kadarı puanla birlikte saklanır. */
     static final int BASE = 14;
 
-    /** Etiketler. Her birinin iki etkisi var: sırasında (tek dokunuşluklarda ilk saat) ve sonrasında. */
-    static final int SPORT = 0, CAFFEINE = 1, MEAL = 2, NAP = 3, GAME = 4, MUSIC = 5, TAGS = 6;
-    static final String[] TAG_KEY = {"spor", "kafein", "yemek", "sekerleme", "oyun", "muzik"};
-    static final String[] TAG_NAME = {"Spor", "Kafein", "Yemek", "Şekerleme", "Oyun", "Müzik"};
-    /** Dakika. 0: başı sonu olmayan, tek dokunuşluk etiket. Bitirilmesi unutulan etiket CAP'ten sonra TYPICAL kadar sürmüş sayılır. */
-    static final int[] TYPICAL = {75, 0, 0, 25, 90, 120}, CAP = {180, 0, 0, 120, 300, 360};
+    /** Özkan'ın kendi yazdığı etiketler. Her birinin yeri (0..TAGS-1) sabittir ve iki etkisi var: sırasında (anlıklarda ilk saat) ve sonrasında. */
+    static final int TAGS = 24;
+    /** Dakika. Süren etiket genelde bu kadar sürer; bitirilmesi unutulan, CAP'ten sonra bu kadar sürmüş sayılır. */
+    static final int TYPICAL = 60, CAP = 300;
     /** Etiketin etkisi için başlangıç tahmini yok: sıfırdan başlar, bu genişlikte arar. */
     private static final double TAG_SPREAD = 8;
     static final int K = BASE + 2 * TAGS;
@@ -82,23 +80,21 @@ public final class EnergyModel {
         }
     }
 
-    /** Bir etiketin kullanımı. end 0: sürüyor ya da tek dokunuşluk. */
+    /** Bir etiketin kullanımı. timed: başı sonu var. end 0: sürüyor ya da anlık. */
     static final class Event {
         final int tag;
+        final boolean timed;
         final long start, end;
 
-        Event(int tag, long start, long end) {
+        Event(int tag, boolean timed, long start, long end) {
             this.tag = tag;
+            this.timed = timed;
             this.start = start;
             this.end = end;
         }
 
-        boolean session() {
-            return TYPICAL[tag] > 0;
-        }
-
         boolean running(long now) {
-            return session() && end == 0 && now - start < CAP[tag] * MIN;
+            return timed && end == 0 && now - start < CAP * MIN;
         }
     }
 
@@ -342,7 +338,7 @@ public final class EnergyModel {
     static double usual(List<Event> events, int tag) {
         List<Double> v = new ArrayList<>();
         for (Event e : events) if (e.tag == tag && e.end > e.start) v.add((e.end - e.start) / (double) MIN);
-        return v.size() < 3 ? TYPICAL[tag] : median(v);
+        return v.isEmpty() ? TYPICAL : median(v);
     }
 
     /**
@@ -356,7 +352,7 @@ public final class EnergyModel {
             double during, after, m = (at - e.start) / (double) MIN;
             // Basar basmaz verilen puan etkinin değil, öncesinin puanıdır: etki 5. dakikada başlar, 15.'de tamdır.
             double begun = clamp((m - 5) / 10, 0, 1);
-            if (e.session()) {
+            if (e.timed) {
                 long end = e.end > 0 ? e.end : e.start + (long) (usual[e.tag] * MIN);
                 if (e.running(now)) end = Math.max(end, now);
                 during = at < end ? begun : 0;
@@ -397,6 +393,7 @@ public final class EnergyModel {
             before = r.at;
             double miss = target(r.value) - r.base - dot(PRIOR, r.f);
             for (int i = 0; i < K; i++) {
+                if (r.f[i] == 0) continue;
                 b[i] += w * r.f[i] * miss;
                 for (int j = 0; j < K; j++) a[i][j] += w * r.f[i] * r.f[j];
             }

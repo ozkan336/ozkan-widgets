@@ -15,8 +15,13 @@ adb shell am broadcast -n $W -a $P.energy.REFRESH; sleep 6; adb shell input keye
 echo "== is"; adb shell cmd jobscheduler run -f $P 7302; sleep 8
 adb shell cmd statusbar expand-notifications; sleep 3; shot bildirim; desc "Enerjim 5 üzerinden 2"; shot bildirim2; adb shell cmd statusbar collapse
 echo "== puan"; adb shell cat /data/data/$P/shared_prefs/energy_widget.xml | grep -A2 'name="ratings"' | cut -c1-80
-adb shell am broadcast -n $W -a $P.energy.TAG --ei tag 0; sleep 2; adb shell am broadcast -n $W -a $P.energy.TAG --ei tag 1; sleep 2
-adb shell am force-stop $P; adb shell am start -W -n $S >/dev/null; sleep 6; adb shell input swipe 500 1900 500 700 600; sleep 2; shot ekran2; desc "Spor başlangıcını değiştir"; shot saat; adb shell input keyevent BACK; sleep 1; adb shell input swipe 500 2000 500 300; sleep 2; shot ekran3
+txt(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; b=$(adb shell cat /sdcard/u.xml | tr '>' '\n' | grep -i "text=\"$1\"" | head -1 | grep -o 'bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' | grep -o '[0-9]\+' | tr '\n' ' '); set -- "$1" $b; [ -z "$2" ] && { echo "BULUNAMADI $1"; return; }; echo "dokun: $1"; adb shell input $LONG $((($2+$4)/2)) $((($3+$5)/2)); sleep 3; }
+LONG=tap
+adb shell am force-stop $P; adb shell am start -W -n $S >/dev/null; sleep 6; adb shell input swipe 500 1700 500 900 600; sleep 2; shot bos
+txt "+ Yeni etiket"; adb shell input text "hali%ssaha"; sleep 1; shot yeni; txt "Ekle ve kaydet"
+txt "+ Yeni etiket"; adb shell input text "kahve"; sleep 1; txt "Anl.k: kahve, yemek gibi"; txt "Sadece ekle"; txt "Kahve"; shot ekran2
+adb shell input swipe 500 2000 500 300; sleep 2; shot ekran3
+adb shell cat /data/data/$P/shared_prefs/energy_widget.xml | grep -A3 'name="tags"'
 adb shell dumpsys jobscheduler | grep -E "u0a.*/730[23]" | head -4
 adb shell cat /data/data/$P/shared_prefs/energy_widget.xml | grep -A3 'name="events"'
 echo "== prefs"; adb shell cat /data/data/$P/shared_prefs/energy_widget.xml | cut -c1-900

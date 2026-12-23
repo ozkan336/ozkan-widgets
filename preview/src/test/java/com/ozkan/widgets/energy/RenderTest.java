@@ -23,7 +23,7 @@ import org.robolectric.annotation.*;
 public class RenderTest {
     static final long T = LocalDate.of(2026, 12, 23).toEpochDay();
     static final int[][] CELLS = {{130, 60}, {179, 90}, {250, 60}, {374, 90}, {130, 110}, {179, 125}, {130, 160}, {179, 204}, {200, 180},
-        {250, 100}, {374, 130}, {250, 160}, {340, 185}, {374, 204}, {130, 280}, {179, 419}, {250, 280}, {374, 419}, {412, 560}};
+        {250, 100}, {374, 130}, {250, 160}, {340, 185}, {346, 181}, {374, 204}, {130, 280}, {179, 419}, {250, 280}, {374, 419}, {412, 560}};
 
     static final long OFF = 3 * EnergyModel.HOUR;
     static EnergyModel.Forecast state(String n) {
@@ -98,9 +98,6 @@ public class RenderTest {
         if (!state.equals("izin")) Shadows.shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(EnergyHealth.BODY);
         else Shadows.shadowOf(RuntimeEnvironment.getApplication()).denyPermissions(EnergyHealth.BODY);
         TimeZone.setDefault(TimeZone.getTimeZone("Europe/Istanbul"));
-        List<EnergyModel.Event> ev = new ArrayList<>();
-        if (state.equals("normal")) { ev.add(new EnergyModel.Event(0, System.currentTimeMillis() - 30 * EnergyModel.MIN, 0)); ev.add(new EnergyModel.Event(1, System.currentTimeMillis() - 5 * EnergyModel.MIN, 0)); }
-        EnergyStore.saveEvents(RuntimeEnvironment.getApplication(), ev);
         Context c = context(font, night);
         int W = 1500 * 2, x = 24, y = 24, row = 0;
         Bitmap b = Bitmap.createBitmap(W, 2400 * 2, Bitmap.Config.ARGB_8888);
@@ -137,24 +134,37 @@ public class RenderTest {
         Context c = RuntimeEnvironment.getApplication();
         TimeZone.setDefault(TimeZone.getTimeZone("Europe/Istanbul"));
         long M = EnergyModel.MIN, now = T * EnergyModel.DAY + 12 * EnergyModel.HOUR; // 15:00 yerel
+        // v1.0.9'dan geçiş: kullanılmış hazır etiketler kalır
+        EnergyStore.prefs(c).edit().putString("events", (now / M - 90) + "|spor|" + (now / M - 15) + "\n" + (now / M - 60) + "|kafein|0\n").commit();
+        assertEquals(2, EnergyStore.tags(c).size());
+        assertEquals("Spor", EnergyStore.tags(c).get(0).name);
+        assertEquals(2, EnergyStore.events(c).size());
+        assertTrue(EnergyStore.events(c).get(0).timed); assertFalse(EnergyStore.events(c).get(1).timed);
         EnergyStore.saveEvents(c, new ArrayList<>());
-        assertEquals("Spor başladı, bitince yine bas", EnergyStore.tap(c, 0, now));
-        assertEquals("Spor silindi", EnergyStore.tap(c, 0, now + 2 * M));
-        EnergyStore.tap(c, 0, now);
+        EnergyStore.Tag spor = EnergyStore.add(c, "  sPOR ", true), kahve = EnergyStore.add(c, "ılık | kahve", false);
+        assertEquals(0, spor.id); assertEquals("Ilık kahve", kahve.name); assertEquals(3, EnergyStore.tags(c).size());
+        assertNull(EnergyStore.add(c, "  ", true));
+        assertEquals("Spor başladı, bitince yine bas", EnergyStore.tap(c, spor, now));
+        assertEquals("Spor silindi", EnergyStore.tap(c, spor, now + 2 * M));
+        EnergyStore.tap(c, spor, now);
         assertTrue(EnergyStore.active(EnergyStore.events(c), 0, now + 60 * M));
-        assertEquals("Spor bitti, 1 sa 12 dk. Enerjini de ver", EnergyStore.tap(c, 0, now + 72 * M));
-        assertEquals("Spor sürüyor", EnergyStore.tap(c, 0, now + 73 * M));
-        assertEquals(1, EnergyStore.events(c).size());
-        assertFalse(EnergyStore.active(EnergyStore.events(c), 0, now + 200 * M));
-        assertEquals("Kafein kaydedildi", EnergyStore.tap(c, 1, now));
-        assertEquals("Kafein silindi", EnergyStore.tap(c, 1, now + 14 * M));
-        EnergyStore.tap(c, 1, now); EnergyStore.tap(c, 1, now + 16 * M);
+        assertEquals("Spor bitti, 1 sa 12 dk. Enerjini de ver", EnergyStore.tap(c, spor, now + 72 * M));
+        assertEquals("Spor sürüyor", EnergyStore.tap(c, spor, now + 73 * M));
+        assertFalse(EnergyStore.active(EnergyStore.events(c), 0, now + 301 * M));
+        assertEquals("Ilık kahve kaydedildi", EnergyStore.tap(c, kahve, now));
+        assertEquals("Ilık kahve silindi", EnergyStore.tap(c, kahve, now + 14 * M));
+        EnergyStore.tap(c, kahve, now); EnergyStore.tap(c, kahve, now + 16 * M);
         assertEquals(3, EnergyStore.events(c).size());
-        EnergyModel.Event e = new EnergyModel.Event(0, now, 0);
+        assertFalse(EnergyStore.rename(c, kahve, "spor")); assertTrue(EnergyStore.rename(c, kahve, "filtre")); assertEquals("Filtre", EnergyStore.tagName(c, kahve.id));
+        EnergyStore.delete(c, spor);
+        assertEquals(2, EnergyStore.events(c).size()); assertEquals(0, EnergyStore.add(c, "Duş", false).id);
+        for (int i = 0; i < 40; i++) EnergyStore.add(c, "t" + i, false);
+        assertEquals(EnergyModel.TAGS, EnergyStore.tags(c).size());
+        EnergyModel.Event e = new EnergyModel.Event(0, true, now, 0);
         assertEquals(now - 90 * M, EnergyActivity.moved(e, true, 13, 30, now).start);
-        assertEquals(now - 60 * M, EnergyActivity.moved(new EnergyModel.Event(0, now - 120 * M, 0), false, 14, 0, now).end);
-        assertNull(EnergyActivity.moved(new EnergyModel.Event(0, now - 120 * M, 0), false, 15, 30, now));
-        assertNull(EnergyActivity.moved(new EnergyModel.Event(0, now - 120 * M, now - 90 * M), true, 14, 0, now));
+        assertEquals(now - 60 * M, EnergyActivity.moved(new EnergyModel.Event(0, true, now - 120 * M, 0), false, 14, 0, now).end);
+        assertNull(EnergyActivity.moved(new EnergyModel.Event(0, true, now - 120 * M, 0), false, 15, 30, now));
+        assertNull(EnergyActivity.moved(new EnergyModel.Event(0, true, now - 120 * M, now - 90 * M), true, 14, 0, now));
         // sorma saati
         long w = now - 6 * EnergyModel.HOUR;
         assertTrue(EnergyAsk.due(now, w, 15, 0, 0));

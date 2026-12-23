@@ -50,27 +50,6 @@ def rate(h="36dp", **kw):
     return box("horizontal", kids, h=h, **kw)
 
 
-TAGS = ("spor", "kafein", "yemek", "sekerleme", "oyun", "muzik")
-NAMES = ("Spor", "Kafein", "Yemek", "Şekerleme", "Oyun", "Müzik")
-
-
-def tag(i, named):
-    icon = "<ImageView " + attrs(id=f"@+id/energy_tag_icon_{i}", layout_width="match_parent", layout_height="0dp", layout_weight="5" if named else "1",
-                                 scaleType="fitCenter", importantForAccessibility="no", src=f"@drawable/ic_tag_{TAGS[i]}") + " />"
-    label = [gap(h="2dp"), text(f"energy_tag_label_{i}", 12, "sleep_ink", h="0dp", weight="4", gravity="center", value=NAMES[i])] if named else []
-    return box("vertical", [icon] + label, w="0dp", h="match_parent", weight="1", id=f"@+id/energy_tag_{i}", background="@drawable/energy_btn", contentDescription=NAMES[i],
-               paddingTop="5dp", paddingBottom="4dp" if named else "5dp", paddingStart="2dp", paddingEnd="2dp")
-
-
-def tags(ids=range(6), named=False, h="28dp"):
-    kids = []
-    for i in ids:
-        if kids:
-            kids.append(gap("4dp", "match_parent"))
-        kids.append(tag(i, named))
-    return box("horizontal", kids, h=h)
-
-
 def ask():
     return text("energy_ask", 13, "sleep_soft", h="18dp", value="Şu an enerjin kaç?")
 
@@ -102,14 +81,14 @@ LAYOUTS = {
     "energy_wide_low": root("horizontal", [box("vertical", [label(weight="2"), hero(weight="4"), sub(weight="2")], w="0dp", weight="9"), gap("14dp", "match_parent"),
                                            box("vertical", [chart(h="0dp", weight="1"), gap(h="6dp"), rate("32dp")], w="0dp", weight="11")], 16, 10),
     # 4x2
-    "energy_wide": root("vertical", [box("horizontal", [box("vertical", [label(h="20dp"), hero(weight="1")], w="0dp", weight="11"), gap("12dp", "match_parent"), turns(w="0dp", weight="9")], h="0dp", weight="13"),
-                                     gap(h="6dp"), chart(h="0dp", weight="9"), hours(), gap(h="3dp"), rate("32dp"), gap(h="4dp"), tags()], 16, 10),
+    "energy_wide": root("vertical", [box("horizontal", [box("vertical", [label(h="20dp"), hero(weight="1")], w="0dp", weight="11"), gap("12dp", "match_parent"), turns(w="0dp", weight="9")], h="0dp", weight="14"),
+                                     gap(h="6dp"), chart(h="0dp", weight="10"), hours(), gap(h="6dp"), rate("34dp")], 18, 14),
     # 2x4
-    "energy_tall": root("vertical", [header(), hero(weight="10"), turns(h="0dp", weight="9"), gap(h="8dp"), chart(h="0dp", weight="14"), hours(), gap(h="8dp"), ask(), gap(h="4dp"), rate("38dp"), gap(h="6dp"), tags(range(3), h="32dp"), gap(h="4dp"), tags(range(3, 6), h="32dp")], 14, 14),
+    "energy_tall": root("vertical", [header(), hero(weight="10"), turns(h="0dp", weight="9"), gap(h="8dp"), chart(h="0dp", weight="14"), hours(), gap(h="8dp"), ask(), gap(h="4dp"), rate("38dp")], 14, 14),
     # 4x4
     "energy_large": root("vertical", [header(), box("horizontal", [hero(56, w="0dp", h="match_parent", weight="11"), gap("12dp", "match_parent"), turns(w="0dp", weight="10")], h="0dp", weight="10"),
                                       gap(h="8dp"), chart(h="0dp", weight="15"), hours(), gap(h="8dp"),
-                                      box("vertical", [why(i) for i in range(3)], h="0dp", weight="12"), gap(h="8dp"), ask(), gap(h="4dp"), rate("40dp"), gap(h="6dp"), tags(named=True, h="46dp")], 20, 16),
+                                      box("vertical", [why(i) for i in range(3)], h="0dp", weight="12"), gap(h="8dp"), ask(), gap(h="4dp"), rate("40dp")], 20, 18),
 }
 
 
@@ -133,12 +112,6 @@ def icon(path):
 
 
 ICONS = {
-    "tag_spor": "M6.5,7v10M17.5,7v10M3,9.5v5M21,9.5v5M6.5,12h11",
-    "tag_kafein": "M5,9h11v5a4.5,4.5 0,0 1,-4.5 4.5h-2a4.5,4.5 0,0 1,-4.5 -4.5zM16,10.5h1.5a2.3,2.3 0,0 1,0 4.6H16M8.5,3.5v2.5M12.5,3.5v2.5",
-    "tag_yemek": "M7,3.5v17M4.5,3.5v4.5a2.5,2.5 0,0 0,5 0V3.5M17.5,20.5V3.5c-2.5,1 -3.5,4 -3.5,7.5v2.5h3.5",
-    "tag_sekerleme": "M19.5,14.5A8,8 0,1 1,9.5 4.5a6.5,6.5 0,0 0,10 10z",
-    "tag_oyun": "M7.5,7h9a5,5 0,0 1,5 5.5c-0.2,3.2 -1.2,5 -2.8,5c-1.5,0 -2,-2.8 -3.7,-2.8h-6c-1.7,0 -2.2,2.8 -3.7,2.8c-1.6,0 -2.6,-1.8 -2.8,-5a5,5 0,0 1,5 -5.5zM8,9.3v3.4M6.3,11h3.4M16,11h0.01",
-    "tag_muzik": "M9,17.5V6l10,-2.5v12M9,17.5a2.5,2.5 0,1 1,-5 0a2.5,2.5 0,1 1,5 0zM19,15.5a2.5,2.5 0,1 1,-5 0a2.5,2.5 0,1 1,5 0z",
     "energy": "M13,3L5,13.5h6L10,21l8,-10.5h-6z",
 }
 
