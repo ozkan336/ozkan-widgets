@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="energy_widget_label">Enerji</string>
+    <string name="energy_widget_desc">Saat saat enerji tahmini, puan verdikçe seni öğrenir</string>
+</resources>

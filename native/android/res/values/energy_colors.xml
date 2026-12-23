@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="energy_now">#6FE3B4</color>
+    <color name="energy_past">#4D649E</color>
+    <color name="energy_next">#A9B9DC</color>
+    <color name="energy_dip">#FF9C85</color>
+    <color name="energy_peak">#FFC95C</color>
+</resources>

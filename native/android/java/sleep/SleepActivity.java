@@ -180,7 +180,7 @@ public class SleepActivity extends Activity {
             String error = SleepStore.readError(this), sources = SleepStore.readSources(this);
             add(text("Son okuma " + when + ": " + (error.isEmpty() ? SleepStore.readRecords(this) + " kayıt" + (sources.isEmpty() ? "" : " (" + sources + ")") : "hata, " + error), 13, R.color.sleep_soft, false), 20);
         }
-        add(text("Uyku verin sadece bu telefonda durur, hiçbir yere gönderilmez.", 13, R.color.sleep_soft, false), 12);
+        add(text("Uyku, nabız, HRV ve adım verin sadece bu telefonda durur, hiçbir yere gönderilmez.", 13, R.color.sleep_soft, false), 12);
     }
 
     private void add(View v, int top) {
