@@ -28,8 +28,8 @@ def text(id_, max_sp, color, w="match_parent", h="0dp", weight=None, bold=False,
         fontFamily="sans-serif-medium" if medium else None, textStyle="bold" if bold else None, **extra) + " />"
 
 
-def box(orientation, children, w="match_parent", h="match_parent", weight=None, **extra):
-    return "<LinearLayout " + attrs(**size(w, h, weight), orientation=orientation, baselineAligned="false", **extra) + ">\n" + "\n".join(children) + "\n</LinearLayout>"
+def box(orientation, children, w="match_parent", h="match_parent", weight=None, id=None, **extra):
+    return "<LinearLayout " + attrs(id=id, **size(w, h, weight), orientation=orientation, baselineAligned="false", **extra) + ">\n" + "\n".join(children) + "\n</LinearLayout>"
 
 
 def gap(w="1dp", h="1dp", weight=None):
@@ -78,9 +78,10 @@ def days():
 
 def fact(i, stacked):
     k, v = f"sleep_fact_name_{i}", f"sleep_fact_value_{i}"
+    ink = "sleep_accent" if i == 0 else "sleep_ink"
     if stacked:
-        return box("vertical", [text(k, 13, "sleep_soft", weight="4"), text(v, 15, "sleep_ink", weight="5", medium=True)], h="0dp", weight="1", paddingTop="4dp")
-    return box("horizontal", [text(k, 15, "sleep_soft", w="0dp", h="match_parent", weight="5"), text(v, 15, "sleep_ink", w="0dp", h="match_parent", weight="6", medium=True, gravity="end|center_vertical")], h="0dp", weight="1")
+        return box("vertical", [text(k, 13, "sleep_soft", weight="4"), text(v, 17, ink, weight="5", medium=True)], h="0dp", weight="1", paddingTop="4dp", id=f"@+id/sleep_fact_{i}")
+    return box("horizontal", [text(k, 15, "sleep_soft", w="0dp", h="match_parent", weight="5"), text(v, 17 if i == 0 else 15, ink, w="0dp", h="match_parent", weight="6", medium=True, gravity="end|center_vertical")], h="0dp", weight="1")
 
 
 def root(orientation, children, h=16, v=16):
@@ -115,9 +116,8 @@ LAYOUTS = {
     "sleep_tall": root("vertical", [header(), hero(weight="8"), sub(), gap(h="8dp"), chart(weight="12"), gap(h="6dp"),
                                     box("vertical", [fact(i, True) for i in range(3)], h="0dp", weight="20")]),
     # 4x4
-    "sleep_large": root("vertical", [header(), box("horizontal", [box("vertical", [hero(weight="1"), sub()], w="0dp", weight="11"), gap("12dp", "match_parent"), tonight(w="0dp", weight="9")], h="0dp", weight="11"),
-                                     gap(h="12dp"), chart(weight="15", scale=True), gap(h="4dp"), days(), gap(h="8dp"),
-                                     box("vertical", [fact(i, False) for i in range(3)], h="0dp", weight="11")], 20, 18),
+    "sleep_large": root("vertical", [header(), hero(weight="11"), sub("20dp"), gap(h="10dp"), chart(weight="15", scale=True), gap(h="4dp"), days(), gap(h="8dp"),
+                                     box("vertical", [fact(i, False) for i in range(3)], h="0dp", weight="13")], 20, 18),
 }
 
 

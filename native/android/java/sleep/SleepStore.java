@@ -136,7 +136,7 @@ public final class SleepStore {
             }
             weight *= DECAY;
         }
-        return n == 0 ? 0 : (int) Math.max(0, Math.round(gap / total * n));
+        return n == 0 ? 0 : (int) Math.max(0, Math.round(gap / total * n / 5) * 5); // 5 dakikaya yuvarla
     }
 
     /** Her zamanki kalkış saatine göre yatış: ihtiyaç + borçtan en çok 1,5 saat. */

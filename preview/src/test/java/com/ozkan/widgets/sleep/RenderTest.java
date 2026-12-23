@@ -152,7 +152,7 @@ public class RenderTest {
         Integer[] few = new Integer[14]; few[1] = 420; few[2] = 420;
         assertEquals(120, SleepStore.debt(few, 480), 1);
         Integer[] last = new Integer[14]; Arrays.fill(last, 480); last[0] = 420;
-        assertEquals(126, SleepStore.debt(last, 480), 2); // 14 x %15 x 60
+        assertEquals(126, SleepStore.debt(last, 480), 3); // 14 x %15 x 60
         ZoneId z = ZoneId.of("Europe/Istanbul");
         Instant bed = LocalDateTime.of(2026, 12, 23, 1, 0).atZone(z).toInstant();
         List<SleepHealth.Session> s = new ArrayList<>();

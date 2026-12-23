@@ -12,6 +12,7 @@ import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.style.RelativeSizeSpan;
 import android.util.SizeF;
+import android.view.View;
 import android.widget.RemoteViews;
 import android.widget.Toast;
 
@@ -28,11 +29,11 @@ public class SleepWidgetProvider extends AppWidgetProvider {
     static final String ACTION_REFRESH = "com.ozkan.widgets.sleep.REFRESH";
     private static final Locale TR = Locale.forLanguageTag("tr");
 
-    static final int MINI = 0, FLAT = 1, LOW = 2, SMALL = 3, WIDE_LOW = 4, WIDE = 5, TALL = 6, LARGE = 7;
+    static final int MINI = 0, FLAT = 1, LOW = 2, SMALL = 3, WIDE_LOW = 4, WIDE = 5, TALL = 6, LARGE = 7, TALL_HIGH = 8;
     static final int[] LAYOUT = {R.layout.sleep_mini, R.layout.sleep_flat, R.layout.sleep_low, R.layout.sleep_small,
-        R.layout.sleep_wide_low, R.layout.sleep_wide, R.layout.sleep_tall, R.layout.sleep_large};
+        R.layout.sleep_wide_low, R.layout.sleep_wide, R.layout.sleep_tall, R.layout.sleep_large, R.layout.sleep_tall};
     /** Düzenin seçildiği en küçük hücre, dp. */
-    static final float[][] FROM = {{40, 40}, {220, 40}, {40, 100}, {100, 140}, {220, 100}, {240, 160}, {100, 270}, {240, 270}};
+    static final float[][] FROM = {{40, 40}, {220, 40}, {40, 100}, {100, 140}, {220, 100}, {240, 160}, {100, 270}, {240, 270}, {100, 360}};
 
     private static final int[] BAR = {R.id.sleep_bar_0, R.id.sleep_bar_1, R.id.sleep_bar_2, R.id.sleep_bar_3, R.id.sleep_bar_4, R.id.sleep_bar_5, R.id.sleep_bar_6,
         R.id.sleep_bar_7, R.id.sleep_bar_8, R.id.sleep_bar_9, R.id.sleep_bar_10, R.id.sleep_bar_11, R.id.sleep_bar_12, R.id.sleep_bar_13};
@@ -95,15 +96,14 @@ public class SleepWidgetProvider extends AppWidgetProvider {
     static RemoteViews build(Context c, int size, SleepStore.Summary s) {
         RemoteViews v = new RemoteViews(c.getPackageName(), LAYOUT[size]);
         boolean ok = s.status == SleepStore.OK;
-        boolean narrow = size == MINI || size == LOW || size == SMALL || size == TALL;
 
         v.setTextViewText(R.id.sleep_hero, ok ? units(SleepStore.span(s.debt)) : s.status == SleepStore.NO_PERMISSION ? "İzin ver" : s.status == SleepStore.NO_DATA ? "Veri yok" : "Olmuyor");
-        if (size != MINI && size != FLAT) v.setTextViewText(R.id.sleep_sub, sub(s, narrow));
+        if (size != MINI && size != FLAT) v.setTextViewText(R.id.sleep_sub, sub(s, size == LOW || size == TALL));
         if (size != MINI && size != LOW) bars(v, s);
 
         boolean tonight = ok && s.bed >= 0;
-        if (size == WIDE || size == LARGE) {
-            v.setTextViewText(R.id.sleep_need_tag, SleepStore.span(s.need).replace(" dk", ""));
+        if (size == WIDE || size == LARGE) v.setTextViewText(R.id.sleep_need_tag, SleepStore.span(s.need).replace(" dk", ""));
+        if (size == WIDE) {
             v.setTextViewText(R.id.sleep_bed_name, tonight ? "Bu gece yatış" : "");
             v.setTextViewText(R.id.sleep_bed, tonight ? SleepStore.clock(s.bed) : "");
             v.setTextViewText(R.id.sleep_bed_note, tonight ? (s.debtAfter == 0 ? "borç biter" : "borç " + SleepStore.span(s.debtAfter)) : "");
@@ -113,19 +113,20 @@ public class SleepWidgetProvider extends AppWidgetProvider {
                 LocalDate d = LocalDate.ofEpochDay(s.anchor - (SleepStore.NIGHTS - 1 - i));
                 v.setTextViewText(DAY[i], d.getDayOfWeek().getDisplayName(TextStyle.NARROW, TR));
             }
-            fact(v, 0, "Ortalama uyku", ok ? SleepStore.span(s.average) : "Yok");
-            fact(v, 1, "Uyku ihtiyacın", SleepStore.span(s.need));
-            fact(v, 2, "Sayılan gece", s.count + " / " + SleepStore.NIGHTS);
+            fact(v, 0, "Bu gece yatış", tonight ? SleepStore.clock(s.bed) : "Belli değil");
+            fact(v, 1, "Öyle yatarsan borç", tonight ? SleepStore.span(s.debtAfter) : "Belli değil");
+            fact(v, 2, ok && s.count < SleepStore.NIGHTS ? s.count + " gece ortalaması" : "Ortalama uyku", ok ? SleepStore.span(s.average) : "Yok");
         }
-        if (size == TALL) {
+        if (size == TALL || size == TALL_HIGH) {
             fact(v, 0, "Bu gece yatış", tonight ? SleepStore.clock(s.bed) : "Belli değil");
             fact(v, 1, "Ortalama", ok ? SleepStore.span(s.average) : "Yok");
             fact(v, 2, "İhtiyaç", SleepStore.span(s.need));
+            v.setViewVisibility(R.id.sleep_fact_2, size == TALL ? View.GONE : View.VISIBLE);
         }
 
         PendingIntent open = PendingIntent.getActivity(c, 700, new Intent(c, SleepActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         v.setOnClickPendingIntent(android.R.id.background, open);
-        if (size == TALL || size == LARGE) {
+        if (size == TALL || size == TALL_HIGH || size == LARGE) {
             // İzin yoksa yenileme de izin ekranını açar.
             boolean direct = SleepHealth.canReadInBackground(c);
             Intent i = new Intent(c, SleepWidgetProvider.class).setAction(ACTION_REFRESH);
@@ -144,13 +145,13 @@ public class SleepWidgetProvider extends AppWidgetProvider {
             case SleepStore.NO_PERMISSION:
                 return narrow ? "Dokun ve aç" : "Dokun, uyku iznini aç";
             case SleepStore.NO_DATA:
-                return narrow ? "Google Health'i bağla" : "Google Health'te Health Connect'i aç";
+                return "Google Health'i bağla";
             case SleepStore.UNSUPPORTED:
                 return "Android 14 gerekir";
             default:
                 break;
         }
-        if (!s.fresh) return narrow ? "Dün gece bekleniyor" : "Dün gecenin verisi bekleniyor";
+        if (!s.fresh) return "Dün gece bekleniyor";
         String last = SleepStore.span(s.nights[0].asleep);
         return narrow ? "Dün " + last : "Dün gece " + last;
     }
