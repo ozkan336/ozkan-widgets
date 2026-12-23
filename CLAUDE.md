@@ -20,8 +20,10 @@ yüzden minimum tutulur.
 - com.android.alarm.permission.SET_ALARM (Saat uygulamasında zamanlayıcı başlatmak için; Özkan onayladı)
 - android.permission.health.READ_SLEEP (uyku borcu widget'ı, Health Connect'ten sadece uyku; Özkan 23 Aralık 2026'da onayladı)
 - android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND (aynı widget app kapalıyken yenilensin diye; aynı gün onayladı)
+- android.permission.health.READ_HEART_RATE, READ_RESTING_HEART_RATE, READ_HEART_RATE_VARIABILITY, READ_STEPS
+  (enerji widget'ı; Özkan 23 Aralık 2026'da dördünü de onayladı)
 
-Health Connect'ten başka veri türü (nabız, adım vb.) okumak da yeni izindir: önce sor.
+Health Connect'ten başka veri türü (kilo, SpO2, sıcaklık vb.) okumak da yeni izindir: önce sor.
 
 **Yeni izin eklemek YASAK.** Bir özellik yeni izin gerektiriyorsa kod yazmadan
 ÖNCE Özkan'a sor; izni, nedenini ve bankanın bunu nasıl görebileceğini açıkla.
@@ -84,10 +86,16 @@ atlama veya silme.
     okur (Android 14+ sistem API'si, kütüphane yok), `SleepStore` 14 gecelik borcu hesaplar,
     `SleepSyncJob` ~15 dakikada bir bakar, `SleepActivity` izin + ayar ekranı. 8 düzen,
     `native/gen_sleep_layouts.py` ile üretilir.
+  - **Enerji widget'ı native'dir** (`native/android/java/energy/`): `EnergyModel` saf Java'dır (Android yok, düz
+    `javac` ile test edilir): uyku modelinin eğrisi + günün düzeltmeleri + 1-5 puanlardan öğrenme.
+    `EnergyHealth` nabız/HRV/adımı, `EnergyWeather` Çerkezköy havasını okur (Open-Meteo'ya sadece sabit koordinat
+    gider), uykuyu `sleep/SleepBridge` verir. Puanlar `energy_widget` tercihlerinde `ad=değer` olarak durur:
+    `EnergyModel.KEY` adlarını değiştirme, eski puanlar bozulur. 8 düzen, `native/gen_energy_layouts.py`.
+    Ekran süresi bilerek yok: PACKAGE_USAGE_STATS kara listede.
   - Honor launcher'ı hücreyi olduğundan ~%10 yüksek bildirir; bildirilen ölçüye göre resim çizen
     widget alttan üstten kesilir. Native layout'ta match_parent + ağırlık + autoSize kullan,
     yazıya wrap_content yükseklik güvenme.
-  - Uyku verisi telefonda kalır: ağa, log'a veya repoya yazılmaz.
+  - Sağlık verisi (uyku, nabız, HRV, adım, enerji puanları) telefonda kalır: ağa, log'a veya repoya yazılmaz.
   - RemoteViews'ta bir layout'ta olmayan bir view id'sine dokunmak widget'ı bozar:
     Java'nın dokunduğu her id, o boyutun layout'unda olmalı.
   - Kütüphane (`react-native-android-widget`) widget'ları resim olarak çizer; saniye saniye
