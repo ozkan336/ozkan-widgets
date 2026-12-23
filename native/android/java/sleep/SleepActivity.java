@@ -6,6 +6,7 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
@@ -26,6 +27,7 @@ import java.util.Locale;
 public class SleepActivity extends Activity {
     private LinearLayout page;
     private boolean asked;
+    private long askedAt; // düğmeyle istendiyse ne zaman
 
     @Override
     protected void onCreate(Bundle state) {
@@ -76,7 +78,17 @@ public class SleepActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(code, permissions, results);
-        if (code == 1 && SleepHealth.canRead(this) && !SleepHealth.canReadInBackground(this)) ask();
+        boolean granted = code == 1 ? SleepHealth.canRead(this) : SleepHealth.canReadInBackground(this);
+        long took = SystemClock.elapsedRealtime() - askedAt;
+        askedAt = 0;
+        if (granted && code == 1 && !SleepHealth.canReadInBackground(this)) ask();
+        // İki kez reddedilen izni sistem pencere açmadan geri çevirir: o zaman ayar sayfası açılır.
+        else if (!granted && took < 700) manage();
+    }
+
+    private void askAgain() {
+        askedAt = SystemClock.elapsedRealtime();
+        ask();
     }
 
     private void manage() {
@@ -109,10 +121,10 @@ public class SleepActivity extends Activity {
         if (!note.isEmpty()) add(text(note, 17, R.color.sleep_soft, false), 8);
 
         if (SleepHealth.supported() && !read) {
-            add(button("Uyku iznini aç", true, v -> manage()), 20);
+            add(button("Uyku iznini aç", true, v -> askAgain()), 20);
         } else if (read && !background) {
             add(text("Arka plan izni kapalı: widget sadece buraya girince yenilenir.", 15, R.color.sleep_accent, false), 20);
-            add(button("Arka plan iznini aç", true, v -> manage()), 12);
+            add(button("Arka plan iznini aç", true, v -> askAgain()), 12);
         }
 
         // Uyku ihtiyacı

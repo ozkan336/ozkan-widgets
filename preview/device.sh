@@ -17,9 +17,10 @@ for n in 1 2; do
   adb logcat -d | grep -i "ActivityTaskManager\|PermissionsActivity\|GrantPermissions\|HealthConnect" | grep -i "ozkan\|permission" | tail -12; adb logcat -c
   [ $n = 1 ] && { adb shell input keyevent HOME; sleep 2; }
 done
+tap "Uyku iznini aç"; echo "-- dugmeden sonra"; ui 6
 tap "Get started"; ui; shot 1a
-tap "Allow all"; tap "Sleep"; shot 1b; tap "Allow"; sleep 3; ui; shot 2-arkaplan
-tap "Allow"; sleep 3; ui; shot 2b
+tap "Allow all"; shot 1b; tap "Allow"; sleep 4; echo "-- arka plan sorusu"; ui; shot 2-arkaplan
+tap "Allow"; sleep 5; echo "-- bitti"; ui; shot 2b
 adb shell dumpsys package $P | grep "permission.health.*granted"
 adb shell am start -W -n $S; sleep 6; shot 3-ekran; prefs "on planda okuma"
 adb shell input keyevent HOME; sleep 2; adb shell am force-stop $P; adb shell rm /data/data/$P/shared_prefs/sleep_widget.xml
