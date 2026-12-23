@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="sleep_ground">#1F2F54</color>
+    <color name="sleep_ink">#F4F7FD</color>
+    <color name="sleep_soft">#C3CEE4</color>
+    <color name="sleep_box">#2D4274</color>
+    <color name="sleep_accent">#FFC95C</color>
+    <color name="sleep_on_accent">#15213C</color>
+    <color name="sleep_met">#C3CEE4</color>
+    <color name="sleep_short">#7289C4</color>
+    <color name="sleep_none">#3D5288</color>
+    <color name="sleep_line">#99FFFFFF</color>
+</resources>

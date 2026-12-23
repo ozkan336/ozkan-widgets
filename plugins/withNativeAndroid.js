@@ -1,10 +1,12 @@
 // native/android altındaki elle yazılmış Android kodunu prebuild sırasında projeye kopyalar
-// ve manifest'e ekler. Yeni izin EKLEMEZ.
+// ve manifest'e ekler. İzinler app.json'da durur.
 //   native/android/java/**  -> android/app/src/main/java/<paket>/**
 //   native/android/res/**   -> android/app/src/main/res/**
 // Bileşenler:
 //   TimerActivity      : görünmez aracı ekran, Saat'e zamanlayıcı gönderir (exported=false)
 //   egg.EggWidgetProvider : yumurta widget'ı (Android'in kendi widget sistemi, canlı geri sayım)
+//   sleep.SleepWidgetProvider : uyku borcu widget'ı; sleep.SleepActivity izin ve ayar ekranı;
+//   sleep.SleepSyncJob : Health Connect'e arada bir bakan iş
 const fs = require('fs');
 const path = require('path');
 const { withAndroidManifest, withDangerousMod, AndroidConfig } = require('expo/config-plugins');
@@ -73,6 +75,63 @@ function withComponents(config) {
         },
         'intent-filter': [{ action: [{ $: { 'android:name': 'android.appwidget.action.APPWIDGET_UPDATE' } }] }],
         'meta-data': [{ $: { 'android:name': 'android.appwidget.provider', 'android:resource': '@xml/egg_widget_info' } }],
+      });
+    }
+
+    if (!app.receiver.some((r) => r.$['android:name'] === '.sleep.SleepWidgetProvider')) {
+      app.receiver.push({
+        $: {
+          'android:name': '.sleep.SleepWidgetProvider',
+          'android:exported': 'false',
+          'android:label': '@string/sleep_widget_label',
+        },
+        'intent-filter': [{ action: [{ $: { 'android:name': 'android.appwidget.action.APPWIDGET_UPDATE' } }] }],
+        'meta-data': [{ $: { 'android:name': 'android.appwidget.provider', 'android:resource': '@xml/sleep_widget_info' } }],
+      });
+    }
+
+    if (!app.activity.some((a) => a.$['android:name'] === '.sleep.SleepActivity')) {
+      app.activity.push({
+        $: {
+          'android:name': '.sleep.SleepActivity',
+          'android:exported': 'false',
+          'android:label': '@string/sleep_widget_label',
+          'android:theme': '@android:style/Theme.DeviceDefault.NoActionBar',
+          'android:launchMode': 'singleTask',
+          'android:taskAffinity': '',
+          'android:excludeFromRecents': 'true',
+        },
+      });
+    }
+
+    // Health Connect, izin ekranındaki "veri nasıl kullanılıyor" bağlantısı olmayan app'e izin vermez.
+    // Bu takma adı sadece sistem çağırabilir (START_VIEW_PERMISSION_USAGE).
+    app['activity-alias'] = app['activity-alias'] ?? [];
+    if (!app['activity-alias'].some((a) => a.$['android:name'] === '.sleep.HealthPermissionUsage')) {
+      app['activity-alias'].push({
+        $: {
+          'android:name': '.sleep.HealthPermissionUsage',
+          'android:targetActivity': '.sleep.SleepActivity',
+          'android:exported': 'true',
+          'android:permission': 'android.permission.START_VIEW_PERMISSION_USAGE',
+        },
+        'intent-filter': [
+          {
+            action: [{ $: { 'android:name': 'android.intent.action.VIEW_PERMISSION_USAGE' } }],
+            category: [{ $: { 'android:name': 'android.intent.category.HEALTH_PERMISSIONS' } }],
+          },
+        ],
+      });
+    }
+
+    app.service = app.service ?? [];
+    if (!app.service.some((x) => x.$['android:name'] === '.sleep.SleepSyncJob')) {
+      app.service.push({
+        $: {
+          'android:name': '.sleep.SleepSyncJob',
+          'android:exported': 'false',
+          'android:permission': 'android.permission.BIND_JOB_SERVICE',
+        },
       });
     }
     return cfg;
