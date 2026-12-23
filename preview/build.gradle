@@ -1,0 +1,10 @@
+plugins { id 'com.android.library' version '8.13.0' }
+android {
+  namespace 'com.ozkan.widgets'
+  compileSdk 36
+  defaultConfig { minSdk 24 }
+  compileOptions { sourceCompatibility 17; targetCompatibility 17 }
+  sourceSets { main { java.srcDirs = ['../native/android/java']; res.srcDirs = ['../native/android/res']; manifest.srcFile 'AndroidManifest.xml' } }
+  testOptions { unitTests { includeAndroidResources = true; all { maxHeapSize = '3g'; systemProperty 'shots', "${buildDir}/shots"; systemProperty 'robolectric.graphicsMode', 'NATIVE'; testLogging { exceptionFormat 'full'; showStandardStreams true } } } }
+}
+dependencies { testImplementation 'junit:junit:4.13.2'; testImplementation 'org.robolectric:robolectric:4.16' }

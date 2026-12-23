@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sleep_widget_label">Uyku borcu</string>
+    <string name="sleep_widget_desc">Son 14 gecenin uyku borcu, Health Connect\'ten</string>
+    <dimen name="sleep_corner">24dp</dimen>
+</resources>
