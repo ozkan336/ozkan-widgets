@@ -21,7 +21,7 @@ public final class SleepStore {
     /** Grafiğin tepesi = ihtiyaç / 0,74 (gen_sleep_layouts.py NEED_AT ile aynı). */
     static final double CHART_NEED = 0.74;
 
-    static final int OK = 0, NO_PERMISSION = 1, NO_DATA = 2, UNSUPPORTED = 3;
+    static final int OK = 0, NO_PERMISSION = 1, NO_DATA = 2, UNSUPPORTED = 3, READ_ERROR = 4;
 
     static final class Night {
         final int asleep, wake, awake; // dakika: uyunan, kalkış saati, yatakta uyanık geçen
@@ -75,6 +75,28 @@ public final class SleepStore {
             e.putString("nights", b.toString());
         }
         e.apply();
+    }
+
+    /** Son okumanın izi: ne zaman, kaç kayıt, hangi uygulamalar, hata. Sorun çıkınca ekranda görünür. */
+    static void trace(Context c, int records, String sources, String error) {
+        prefs(c).edit().putLong("read_at", System.currentTimeMillis()).putInt("read_records", records)
+            .putString("read_sources", sources).putString("read_error", error).apply();
+    }
+
+    static long readAt(Context c) {
+        return prefs(c).getLong("read_at", 0);
+    }
+
+    static int readRecords(Context c) {
+        return prefs(c).getInt("read_records", 0);
+    }
+
+    static String readSources(Context c) {
+        return prefs(c).getString("read_sources", "");
+    }
+
+    static String readError(Context c) {
+        return prefs(c).getString("read_error", "");
     }
 
     static Map<Long, Night> parse(String raw) {

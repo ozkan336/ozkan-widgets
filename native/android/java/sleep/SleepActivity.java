@@ -16,7 +16,9 @@ import android.widget.TextView;
 
 import com.ozkan.widgets.R;
 
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
@@ -103,6 +105,14 @@ public class SleepActivity extends Activity {
         }
     }
 
+    private void home() {
+        try {
+            startActivity(new Intent("android.health.connect.action.HEALTH_HOME_SETTINGS"));
+        } catch (RuntimeException e) {
+            manage();
+        }
+    }
+
     // ---------- çizim ----------
 
     private void draw() {
@@ -111,11 +121,13 @@ public class SleepActivity extends Activity {
         boolean read = SleepHealth.canRead(this), background = SleepHealth.canReadInBackground(this), ok = s.status == SleepStore.OK;
         add(text("Uyku borcu", 17, R.color.sleep_soft, false), 0);
         TextView hero = text("", 52, R.color.sleep_ink, true);
-        hero.setText(ok ? SleepWidgetProvider.units(SleepStore.span(s.debt)) : read ? "Veri yok" : "İzin gerekli");
+        hero.setText(ok ? SleepWidgetProvider.units(SleepStore.span(s.debt)) : !read ? "İzin gerekli" : s.status == SleepStore.READ_ERROR ? "Okunamadı" : "Veri yok");
         add(hero, 4);
         String note = !SleepHealth.supported() ? "Bu widget Android 14 ve üstünde çalışır."
             : !read ? "Widget'ın Health Connect'teki uyku kaydını okumasına izin ver."
-            : !ok ? "Google Health'te Health Connect'i aç ve uykuyu paylaş. Sonra Fitbit'ini senkronla."
+            : s.status == SleepStore.READ_ERROR ? "Health Connect okumaya hata verdi (" + SleepStore.readError(this) + "). İzinlerin tamam, sorun Google Health'te değil."
+            : !ok && SleepStore.readRecords(this) > 0 ? "Health Connect'te uyku kaydı var ama hepsi 2 saatten kısa ya da 2 haftadan eski."
+            : !ok ? "Health Connect'te son 2 haftadan hiç uyku kaydı yok. Google Health'te Bağlantılar → Partner apps → Health Connect'e gir, uyku yazma iznini aç ve oradaki senkron düğmesine bas."
             : !s.fresh ? "Dün gecenin verisi henüz gelmedi. Fitbit'ini senkronla."
             : s.bed >= 0 ? "Bu gece " + SleepStore.clock(s.bed) + " gibi yatarsan borç " + (s.debtAfter == 0 ? "biter." : SleepStore.span(s.debtAfter) + " olur.") : "";
         if (!note.isEmpty()) add(text(note, 17, R.color.sleep_soft, false), 8);
@@ -125,6 +137,13 @@ public class SleepActivity extends Activity {
         } else if (read && !background) {
             add(text("Arka plan izni kapalı: widget sadece buraya girince yenilenir.", 15, R.color.sleep_accent, false), 20);
             add(button("Arka plan iznini aç", true, v -> askAgain()), 12);
+        }
+
+        if (read && !ok) {
+            add(button("Health Connect'i aç", true, v -> home()), 20);
+            add(button("Tekrar oku", false, v -> SleepHealth.sync(this, (done, changed) -> {
+                if (!isDestroyed()) draw();
+            })), 12);
         }
 
         // Uyku ihtiyacı
@@ -154,6 +173,11 @@ public class SleepActivity extends Activity {
                 add(row, 12);
             }
             add(text("Sarı geceler ihtiyacının altında. Dün gece hesabın %15'i, geri kalanı önceki 13 gece; yakın geceler daha ağır basar. Verisi olmayan gece sayılmaz.", 13, R.color.sleep_soft, false), 20);
+        }
+        if (read && SleepStore.readAt(this) > 0) {
+            String when = DateTimeFormatter.ofPattern("HH:mm").format(Instant.ofEpochMilli(SleepStore.readAt(this)).atZone(ZoneId.systemDefault()));
+            String error = SleepStore.readError(this), sources = SleepStore.readSources(this);
+            add(text("Son okuma " + when + ": " + (error.isEmpty() ? SleepStore.readRecords(this) + " kayıt" + (sources.isEmpty() ? "" : " (" + sources + ")") : "hata, " + error), 13, R.color.sleep_soft, false), 20);
         }
         add(text("Uyku verin sadece bu telefonda durur, hiçbir yere gönderilmez.", 13, R.color.sleep_soft, false), 12);
     }
