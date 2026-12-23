@@ -1,6 +1,7 @@
 package com.ozkan.widgets.energy;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -21,18 +22,35 @@ public final class EnergyModel {
     // ---------- özellikler ----------
 
     static final int BIAS = 0, PHASE = 1, DIP = 2, SLOPE = 3, DEBT = 4, SHORT = 5, HRV = 6, RHR = 7, STRAIN = 8, STEPS = 9, MOVE = 10, LIGHT = 11, TEMP = 12, PRESSURE = 13;
-    static final int K = 14;
+    /** Buraya kadarı puanla birlikte saklanır. */
+    static final int BASE = 14;
+
+    /** Etiketler. Her birinin iki etkisi var: sırasında (tek dokunuşluklarda ilk saat) ve sonrasında. */
+    static final int SPORT = 0, CAFFEINE = 1, MEAL = 2, NAP = 3, GAME = 4, MUSIC = 5, TAGS = 6;
+    static final String[] TAG_KEY = {"spor", "kafein", "yemek", "sekerleme", "oyun", "muzik"};
+    static final String[] TAG_NAME = {"Spor", "Kafein", "Yemek", "Şekerleme", "Oyun", "Müzik"};
+    /** Dakika. 0: başı sonu olmayan, tek dokunuşluk etiket. Bitirilmesi unutulan etiket CAP'ten sonra TYPICAL kadar sürmüş sayılır. */
+    static final int[] TYPICAL = {75, 0, 0, 25, 90, 120}, CAP = {180, 0, 0, 120, 300, 360};
+    /** Etiketin etkisi için başlangıç tahmini yok: sıfırdan başlar, bu genişlikte arar. */
+    private static final double TAG_SPREAD = 8;
+    static final int K = BASE + 2 * TAGS;
     /** Kayıtlarda bu adlar durur: sırayı değiştirmek serbest, adı değiştirmek eski puanları bozar. */
     static final String[] KEY = {"bias", "phase", "dip", "slope", "debt", "short", "hrv", "rhr", "strain", "steps", "move", "light", "temp", "press"};
     /** Başlangıç tahmini: özelliğin bir birimi enerjiyi kaç puan oynatır. Basınç için kanıt yok, sıfırdan öğrenir. */
-    static final double[] PRIOR = {0, 0, 1.8, 0, -0.9, 2.5, 3, -2.5, -1.5, -0.3, 3, 2, -1.5, 0};
-    static final double[] SPREAD = {12, 1.2, 1.2, 6, 0.6, 1.5, 2.5, 2.5, 1.5, 0.4, 2.5, 2, 2, 2};
+    static final double[] PRIOR = Arrays.copyOf(new double[] {0, 0, 1.8, 0, -0.9, 2.5, 3, -2.5, -1.5, -0.3, 3, 2, -1.5, 0}, K);
+    static final double[] SPREAD = Arrays.copyOf(new double[] {12, 1.2, 1.2, 6, 0.6, 1.5, 2.5, 2.5, 1.5, 0.4, 2.5, 2, 2, 2}, K);
+    static {
+        Arrays.fill(SPREAD, BASE, K, TAG_SPREAD);
+    }
     /** Tek bir puanın gürültüsü (100 üzerinden): 1-5 yuvarlaması + o anki ruh hali. */
     static final double NOISE = 14;
     /** Eski puanların ağırlığı bu kadar günde üçte bire iner: mevsim ve düzen değişir. */
     private static final double FORGET_DAYS = 120;
     /** Bu kadar puana kadar "öğreniyor" denir. */
     static final int LEARNED_AT = 20;
+
+    /** Bu süre içinde verilen ikinci puan yenisi değil, düzeltmedir. */
+    static final long CORRECTS = 15 * 60_000L;
 
     static final int BARS = 18;
     static final long MIN = 60_000L, HOUR = 3_600_000L, DAY = 86_400_000L;
@@ -64,6 +82,26 @@ public final class EnergyModel {
         }
     }
 
+    /** Bir etiketin kullanımı. end 0: sürüyor ya da tek dokunuşluk. */
+    static final class Event {
+        final int tag;
+        final long start, end;
+
+        Event(int tag, long start, long end) {
+            this.tag = tag;
+            this.start = start;
+            this.end = end;
+        }
+
+        boolean session() {
+            return TYPICAL[tag] > 0;
+        }
+
+        boolean running(long now) {
+            return session() && end == 0 && now - start < CAP[tag] * MIN;
+        }
+    }
+
     static final class Inputs {
         long now;
         /** Yerel saat farkı, ms. */
@@ -75,6 +113,7 @@ public final class EnergyModel {
         TreeMap<Long, Double> rhr = new TreeMap<>();     // gün -> dinlenik nabız
         TreeMap<Long, double[]> weather = new TreeMap<>(); // UTC saat numarası -> {hissedilen, basınç, ışınım}
         List<Rating> ratings = new ArrayList<>();
+        List<Event> events = new ArrayList<>();
     }
 
     /** Öğrenilmiş katsayılar ve kalan belirsizlikleri. */
@@ -107,7 +146,7 @@ public final class EnergyModel {
         double[] f = new double[K];
         List<Reason> reasons = new ArrayList<>();
         Weights weights = new Weights();
-        int ratedNow;           // son 45 dakikada verilen puan, yoksa 0
+        int ratedNow;           // az önce (CORRECTS) verilen puan, yoksa 0
     }
 
     // ---------- temel eğri ----------
@@ -260,6 +299,7 @@ public final class EnergyModel {
     /** Gelecekteki anlar için nabız ve adım birikimi şu anki değerinde kalır, son hareketin etkisi söner. */
     static double[] features(Inputs in, Day d, long at) {
         double[] f = new double[K];
+        if (!in.events.isEmpty()) tags(in.events, usuals(in.events), f, at, in.now);
         double awake = Math.max(0, at - d.wake) / (double) HOUR, clock = clock(in, at);
         f[BIAS] = 1;
         f[PHASE] = base(awake, clock, d.sleepHours, d.shift + 0.5) - base(awake, clock, d.sleepHours, d.shift - 0.5);
@@ -296,6 +336,46 @@ public final class EnergyModel {
         return f;
     }
 
+    // ---------- etiketler ----------
+
+    /** Etiketin bu kişide genelde kaç dakika sürdüğü: bitirilmiş kullanımların ortancası, azsa TYPICAL. */
+    static double usual(List<Event> events, int tag) {
+        List<Double> v = new ArrayList<>();
+        for (Event e : events) if (e.tag == tag && e.end > e.start) v.add((e.end - e.start) / (double) MIN);
+        return v.size() < 3 ? TYPICAL[tag] : median(v);
+    }
+
+    /**
+     * f'nin etiket bölümünü o an için doldurur. Puanlar saklanırken etiketler yazılmaz, her seferinde buradan
+     * hesaplanır: sonradan eklenen ya da saati düzeltilen etiket eski puanlara da işler.
+     */
+    static void tags(List<Event> events, double[] usual, double[] f, long at, long now) {
+        for (int i = BASE; i < K; i++) f[i] = 0;
+        for (Event e : events) {
+            if (at < e.start || at - e.start > 16 * HOUR) continue;
+            double during, after;
+            if (e.session()) {
+                long end = e.end > 0 ? e.end : e.start + (long) (usual[e.tag] * MIN);
+                if (e.running(now)) end = Math.max(end, now);
+                during = at < end ? 1 : 0;
+                after = at < end ? 0 : Math.exp(-(at - end) / (3.0 * HOUR));
+            } else {
+                double m = (at - e.start) / (double) MIN;
+                during = clamp((75 - m) / 30, 0, 1);
+                after = (1 - during) * Math.exp(-Math.max(0, m - 75) / 180);
+            }
+            int i = BASE + 2 * e.tag;
+            f[i] = Math.min(1, f[i] + during);
+            f[i + 1] = Math.min(1.5, f[i + 1] + after);
+        }
+    }
+
+    static double[] usuals(List<Event> events) {
+        double[] out = new double[TAGS];
+        for (int i = 0; i < TAGS; i++) out[i] = usual(events, i);
+        return out;
+    }
+
     // ---------- öğrenme ----------
 
     static double target(int rating) {
@@ -307,8 +387,12 @@ public final class EnergyModel {
         double[][] a = new double[K][K];
         double[] b = new double[K];
         for (int i = 0; i < K; i++) a[i][i] = 1 / (SPREAD[i] * SPREAD[i]);
+        long before = 0;
         for (Rating r : ratings) {
             double w = Math.exp(-Math.max(0, now - r.at) / (double) DAY / FORGET_DAYS) / (NOISE * NOISE);
+            // Arka arkaya verilen puanlar birbirine benzer: her biri tam puan kadar yeni bilgi taşımaz.
+            w *= clamp((r.at - before) / (double) HOUR, 0.4, 1);
+            before = r.at;
             double miss = target(r.value) - r.base - dot(PRIOR, r.f);
             for (int i = 0; i < K; i++) {
                 b[i] += w * r.f[i] * miss;
@@ -380,6 +464,8 @@ public final class EnergyModel {
     static Forecast forecast(Inputs in) {
         Forecast o = new Forecast();
         Day d = day(in);
+        double[] usual = usuals(in.events);
+        for (Rating r : in.ratings) tags(in.events, usual, r.f, r.at, in.now);
         o.weights = learn(in.ratings, in.now);
         if (d == null) return o;
         o.ready = true;
@@ -390,7 +476,7 @@ public final class EnergyModel {
         Rating last = null;
         for (Rating r : in.ratings) if (r.at >= d.wake && r.at <= in.now && (last == null || r.at > last.at)) last = r;
         double missed = last == null ? 0 : target(last.value) - last.base - dot(w, last.f);
-        if (last != null && in.now - last.at < 45 * MIN) o.ratedNow = last.value;
+        if (last != null && in.now - last.at < CORRECTS) o.ratedNow = last.value;
 
         o.base = baseAt(in, d, in.now);
         o.f = features(in, d, in.now);
@@ -421,7 +507,7 @@ public final class EnergyModel {
         long from = Math.max(in.now, d.wake + HOUR * 3 / 2), to = d.wake + HOUR * 31 / 2;
         int n = (int) Math.max(0, (to - from) / STEP + 1);
         double[] v = new double[n];
-        // Az önceki yürüyüşün ya da puanın sönüşü dip sayılmaz: dönüşler günün kendi eğrisinde aranır.
+        // Az önceki yürüyüşün, etiketin ya da puanın sönüşü dip sayılmaz: dönüşler günün kendi eğrisinde aranır.
         for (int i = 0; i < n; i++) v[i] = steady(in, d, w, from + i * STEP);
         for (int i = 1; i < n - 1 && (o.dip < 0 || o.peak < 0); i++) {
             int kind = turn(v, i);
@@ -440,6 +526,10 @@ public final class EnergyModel {
             double p = w[i] * o.f[i];
             if (Math.abs(p) >= 1) o.reasons.add(new Reason(i, p));
         }
+        for (int i = BASE; i < K; i++) {
+            double p = w[i] * o.f[i];
+            if (Math.abs(p) >= 1) o.reasons.add(new Reason(i, p));
+        }
         o.reasons.sort((x, y) -> Double.compare(Math.abs(y.points), Math.abs(x.points)));
         return o;
     }
@@ -451,6 +541,7 @@ public final class EnergyModel {
     private static double steady(Inputs in, Day d, double[] w, long at) {
         double[] f = features(in, d, at);
         f[MOVE] = 0;
+        for (int i = BASE; i < K; i++) f[i] = 0;
         return baseAt(in, d, at) + dot(w, f);
     }
 

@@ -22,18 +22,19 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/** Enerji widget'ı: şu anki enerji, saat saat tahmin, sıradaki dip ve zirve, 1-5 puan. Düzenler: native/gen_energy_layouts.py */
+/** Enerji widget'ı: şu anki enerji, saat saat tahmin, sıradaki dip ve zirve, 1-5 puan, etiketler. Düzenler: native/gen_energy_layouts.py */
 public class EnergyWidgetProvider extends AppWidgetProvider {
-    static final String ACTION_REFRESH = "com.ozkan.widgets.energy.REFRESH", ACTION_RATE = "com.ozkan.widgets.energy.RATE";
+    static final String ACTION_REFRESH = "com.ozkan.widgets.energy.REFRESH", ACTION_RATE = "com.ozkan.widgets.energy.RATE", ACTION_TAG = "com.ozkan.widgets.energy.TAG";
 
     static final int MINI = 0, FLAT = 1, LOW = 2, SMALL = 3, WIDE_LOW = 4, WIDE = 5, TALL = 6, LARGE = 7;
     static final int[] LAYOUT = {R.layout.energy_mini, R.layout.energy_flat, R.layout.energy_low, R.layout.energy_small,
         R.layout.energy_wide_low, R.layout.energy_wide, R.layout.energy_tall, R.layout.energy_large};
     /** Düzenin seçildiği en küçük hücre, dp. */
-    static final float[][] FROM = {{40, 40}, {220, 40}, {40, 100}, {120, 155}, {220, 100}, {240, 175}, {120, 290}, {240, 320}};
+    static final float[][] FROM = {{40, 40}, {220, 40}, {40, 100}, {120, 155}, {220, 100}, {240, 165}, {120, 350}, {240, 360}};
 
     /** Grafiğin tepesi: enerji 85'in üstüne nadiren çıkar, boş yer kalmasın. */
     private static final double CHART_TOP = 88;
@@ -43,6 +44,9 @@ public class EnergyWidgetProvider extends AppWidgetProvider {
         R.id.energy_bar_12, R.id.energy_bar_13, R.id.energy_bar_14, R.id.energy_bar_15, R.id.energy_bar_16, R.id.energy_bar_17};
     private static final int[] HOUR = {R.id.energy_hour_0, R.id.energy_hour_1, R.id.energy_hour_2, R.id.energy_hour_3, R.id.energy_hour_4, R.id.energy_hour_5};
     private static final int[] RATE = {R.id.energy_rate_1, R.id.energy_rate_2, R.id.energy_rate_3, R.id.energy_rate_4, R.id.energy_rate_5};
+    private static final int[] TAG = {R.id.energy_tag_0, R.id.energy_tag_1, R.id.energy_tag_2, R.id.energy_tag_3, R.id.energy_tag_4, R.id.energy_tag_5};
+    private static final int[] TAG_ICON = {R.id.energy_tag_icon_0, R.id.energy_tag_icon_1, R.id.energy_tag_icon_2, R.id.energy_tag_icon_3, R.id.energy_tag_icon_4, R.id.energy_tag_icon_5};
+    private static final int[] TAG_LABEL = {R.id.energy_tag_label_0, R.id.energy_tag_label_1, R.id.energy_tag_label_2, R.id.energy_tag_label_3, R.id.energy_tag_label_4, R.id.energy_tag_label_5};
     private static final int[] WHY_NAME = {R.id.energy_why_name_0, R.id.energy_why_name_1, R.id.energy_why_name_2};
     private static final int[] WHY = {R.id.energy_why_0, R.id.energy_why_1, R.id.energy_why_2};
 
@@ -74,6 +78,9 @@ public class EnergyWidgetProvider extends AppWidgetProvider {
         if (ACTION_RATE.equals(action)) {
             int value = intent.getIntExtra("value", 0);
             if (value >= 1 && value <= 5) rate(c, value);
+        } else if (ACTION_TAG.equals(action)) {
+            int tag = intent.getIntExtra("tag", -1);
+            if (tag >= 0 && tag < EnergyModel.TAGS) tag(c, tag);
         } else if (ACTION_REFRESH.equals(action)) {
             EnergySyncJob.ensure(c);
             PendingResult pending = goAsync();
@@ -86,8 +93,17 @@ public class EnergyWidgetProvider extends AppWidgetProvider {
 
     static void rate(Context c, int value) {
         Boolean kept = EnergyStore.rate(c, value);
+        EnergyAsk.cancel(c);
+        EnergySyncJob.soon(c);
         updateAll(c);
         Toast.makeText(c.getApplicationContext(), kept == null ? "Önce uyku verisi gerekli" : kept ? value + " kaydedildi" : "Puan silindi", Toast.LENGTH_SHORT).show();
+    }
+
+    static void tag(Context c, int tag) {
+        String says = EnergyStore.tap(c, tag, System.currentTimeMillis());
+        EnergySyncJob.soon(c);
+        updateAll(c);
+        Toast.makeText(c.getApplicationContext(), says, Toast.LENGTH_SHORT).show();
     }
 
     static void updateAll(Context c) {
@@ -132,7 +148,7 @@ public class EnergyWidgetProvider extends AppWidgetProvider {
             }
         }
 
-        PendingIntent open = PendingIntent.getActivity(c, 720, new Intent(c, EnergyActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        PendingIntent open = open(c);
         v.setOnClickPendingIntent(android.R.id.background, open);
         if (size == TALL || size == LARGE) {
             v.setOnClickPendingIntent(R.id.energy_refresh, SleepBridge.canReadInBackground(c) ? broadcast(c, 721, new Intent(ACTION_REFRESH)) : open);
@@ -142,10 +158,30 @@ public class EnergyWidgetProvider extends AppWidgetProvider {
                 boolean on = f.ratedNow == i + 1;
                 v.setInt(RATE[i], "setBackgroundResource", on ? R.drawable.energy_btn_on : R.drawable.energy_btn);
                 v.setTextColor(RATE[i], c.getColor(on ? R.color.sleep_on_accent : R.color.sleep_ink));
-                v.setOnClickPendingIntent(RATE[i], f.ready ? broadcast(c, 730 + i, new Intent(ACTION_RATE).putExtra("value", i + 1)) : open);
+                v.setOnClickPendingIntent(RATE[i], f.ready ? rateIntent(c, 730 + i, i + 1) : open);
+            }
+        }
+        if (size == WIDE || size == TALL || size == LARGE) {
+            List<EnergyModel.Event> events = EnergyStore.events(c);
+            long now = System.currentTimeMillis();
+            for (int i = 0; i < TAG.length; i++) {
+                boolean on = EnergyStore.active(events, i, now);
+                int ink = c.getColor(on ? R.color.sleep_on_accent : R.color.sleep_ink);
+                v.setInt(TAG[i], "setBackgroundResource", on ? R.drawable.energy_btn_on : R.drawable.energy_btn);
+                v.setInt(TAG_ICON[i], "setColorFilter", ink);
+                if (size == LARGE) v.setTextColor(TAG_LABEL[i], ink);
+                v.setOnClickPendingIntent(TAG[i], broadcast(c, 740 + i, new Intent(ACTION_TAG).putExtra("tag", i)));
             }
         }
         return v;
+    }
+
+    static PendingIntent open(Context c) {
+        return PendingIntent.getActivity(c, 720, new Intent(c, EnergyActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    static PendingIntent rateIntent(Context c, int code, int value) {
+        return broadcast(c, code, new Intent(ACTION_RATE).putExtra("value", value));
     }
 
     private static PendingIntent broadcast(Context c, int code, Intent i) {
@@ -213,6 +249,10 @@ public class EnergyWidgetProvider extends AppWidgetProvider {
 
     static String reason(EnergyModel.Reason r) {
         boolean up = r.points > 0;
+        if (r.feature >= EnergyModel.BASE) {
+            int i = r.feature - EnergyModel.BASE;
+            return EnergyModel.TAG_NAME[i / 2] + (i % 2 == 0 ? "" : " sonrası");
+        }
         switch (r.feature) {
             case EnergyModel.DEBT: return "Uyku borcu";
             case EnergyModel.SHORT: return "Dün geceki uyku";

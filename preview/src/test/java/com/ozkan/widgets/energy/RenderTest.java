@@ -98,6 +98,9 @@ public class RenderTest {
         if (!state.equals("izin")) Shadows.shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(EnergyHealth.BODY);
         else Shadows.shadowOf(RuntimeEnvironment.getApplication()).denyPermissions(EnergyHealth.BODY);
         TimeZone.setDefault(TimeZone.getTimeZone("Europe/Istanbul"));
+        List<EnergyModel.Event> ev = new ArrayList<>();
+        if (state.equals("normal")) { ev.add(new EnergyModel.Event(0, System.currentTimeMillis() - 30 * EnergyModel.MIN, 0)); ev.add(new EnergyModel.Event(1, System.currentTimeMillis() - 5 * EnergyModel.MIN, 0)); }
+        EnergyStore.saveEvents(RuntimeEnvironment.getApplication(), ev);
         Context c = context(font, night);
         int W = 1500 * 2, x = 24, y = 24, row = 0;
         Bitmap b = Bitmap.createBitmap(W, 2400 * 2, Bitmap.Config.ARGB_8888);
@@ -128,5 +131,53 @@ public class RenderTest {
         sheet("5-bekliyor", "bekliyor", 1f, false);
         sheet("6-izin", "izin", 1f, false);
         System.out.println("SORUN SAYISI " + problems);
+    }
+
+    @Test public void taps() {
+        Context c = RuntimeEnvironment.getApplication();
+        TimeZone.setDefault(TimeZone.getTimeZone("Europe/Istanbul"));
+        long M = EnergyModel.MIN, now = T * EnergyModel.DAY + 12 * EnergyModel.HOUR; // 15:00 yerel
+        EnergyStore.saveEvents(c, new ArrayList<>());
+        assertEquals("Spor başladı, bitince yine bas", EnergyStore.tap(c, 0, now));
+        assertEquals("Spor silindi", EnergyStore.tap(c, 0, now + 2 * M));
+        EnergyStore.tap(c, 0, now);
+        assertTrue(EnergyStore.active(EnergyStore.events(c), 0, now + 60 * M));
+        assertEquals("Spor bitti, 1 sa 12 dk. Enerjini de ver", EnergyStore.tap(c, 0, now + 72 * M));
+        assertEquals("Spor sürüyor", EnergyStore.tap(c, 0, now + 73 * M));
+        assertEquals(1, EnergyStore.events(c).size());
+        assertFalse(EnergyStore.active(EnergyStore.events(c), 0, now + 200 * M));
+        assertEquals("Kafein kaydedildi", EnergyStore.tap(c, 1, now));
+        assertEquals("Kafein silindi", EnergyStore.tap(c, 1, now + 14 * M));
+        EnergyStore.tap(c, 1, now); EnergyStore.tap(c, 1, now + 16 * M);
+        assertEquals(3, EnergyStore.events(c).size());
+        EnergyModel.Event e = new EnergyModel.Event(0, now, 0);
+        assertEquals(now - 90 * M, EnergyActivity.moved(e, true, 13, 30, now).start);
+        assertEquals(now - 60 * M, EnergyActivity.moved(new EnergyModel.Event(0, now - 120 * M, 0), false, 14, 0, now).end);
+        assertNull(EnergyActivity.moved(new EnergyModel.Event(0, now - 120 * M, 0), false, 15, 30, now));
+        assertNull(EnergyActivity.moved(new EnergyModel.Event(0, now - 120 * M, now - 90 * M), true, 14, 0, now));
+        // sorma saati
+        long w = now - 6 * EnergyModel.HOUR;
+        assertTrue(EnergyAsk.due(now, w, 15, 0, 0));
+        assertFalse(EnergyAsk.due(now, w, 15, now - 60 * M, 0));
+        assertFalse(EnergyAsk.due(now, w, 15, 0, now - 60 * M));
+        assertFalse(EnergyAsk.due(now, w, 0, 0, 0));
+        assertFalse(EnergyAsk.due(now, now - 4 * EnergyModel.HOUR, 15, 0, 0));
+    }
+
+    @Test public void window() {
+        Context c = RuntimeEnvironment.getApplication();
+        com.ozkan.widgets.sleep.SleepBridge.canRead(c);
+        long today = java.time.LocalDate.now().toEpochDay();
+        StringBuilder b = new StringBuilder();
+        for (long d = today - 13; d <= today; d++) b.append(d).append(":420:1:25;");
+        c.getSharedPreferences("sleep_widget", 0).edit().putString("nights", b.toString()).commit();
+        assertEquals(Boolean.TRUE, EnergyStore.rate(c, 3));
+        assertEquals(Boolean.TRUE, EnergyStore.rate(c, 4));
+        assertEquals(1, EnergyStore.ratings(c).size()); assertEquals(4, EnergyStore.ratings(c).get(0).value);
+        // aynı puan 16 dakika eskiyse yenisi üstüne yazmaz
+        String raw = EnergyStore.prefs(c).getString("ratings", ""); long m = Long.parseLong(raw.substring(0, raw.indexOf('|')));
+        EnergyStore.prefs(c).edit().putString("ratings", (m - 16) + raw.substring(raw.indexOf('|'))).commit();
+        assertEquals(Boolean.TRUE, EnergyStore.rate(c, 2));
+        assertEquals(2, EnergyStore.ratings(c).size());
     }
 }
