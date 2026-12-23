@@ -1,0 +1,89 @@
+restarting adbd as root
+Performing Streamed Install
+Success
+Performing Streamed Install
+Success
+== bos health connect
+Starting: Intent { cmp=com.ozkan.widgets/.sleep.SleepActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.ozkan.widgets/.sleep.SleepActivity
+TotalTime: 2722
+WaitTime: 2755
+Complete
+package="com.ozkan.widgets"
+text="Uyku borcu"
+package="com.ozkan.widgets"
+text="Veri yok"
+package="com.ozkan.widgets"
+text="Health Connect'te son 2 haftadan hiç uyku kaydı yok. Google Health'te Bağlantılar → Partner apps → Health Connect'e gir, uyku yazma iznini aç ve oradaki senkron düğmesine bas."
+package="com.ozkan.widgets"
+text="Health Connect'i aç"
+package="com.ozkan.widgets"
+text="Tekrar oku"
+package="com.ozkan.widgets"
+text="Uyku ihtiyacın"
+package="com.ozkan.widgets"
+text="8 sa"
+package="com.ozkan.widgets"
+text="−"
+package="com.ozkan.widgets"
+text="+"
+package="com.ozkan.widgets"
+text="Son okuma 10:21: 0 kayıt"
+package="com.ozkan.widgets"
+text="Uyku verin sadece bu telefonda durur, hiçbir yere gönderilmez."
+package="com.ozkan.widgets"
+dokun: Health Connect'i aç
+== hc acildi
+package="com.google.android.healthconnect.controller"
+text="Get started with Health Connect"
+package="com.google.android.healthconnect.controller"
+text="Health Connect stores your health and fitness data, giving you a simple way to sync the different apps on your phone"
+package="com.google.android.healthconnect.controller"
+text="Share data with your apps"
+package="com.google.android.healthconnect.controller"
+text="Choose the data each app can read or write to Health Connect"
+package="com.google.android.healthconnect.controller"
+text="Manage your settings and privacy"
+package="com.google.android.healthconnect.controller"
+text="Change app permissions and manage your data at any time"
+Starting: Intent { cmp=com.ozkan.sleepwriter/.Main }
+Status: ok
+LaunchState: COLD
+Activity: com.ozkan.sleepwriter/.Main
+TotalTime: 1150
+WaitTime: 1153
+Complete
+Starting: Intent { cmp=com.ozkan.widgets/.sleep.SleepActivity }
+Warning: Activity not started, its current task has been brought to the front
+Status: ok
+LaunchState: HOT
+Activity: com.ozkan.widgets/.sleep.SleepActivity
+TotalTime: 563
+WaitTime: 570
+Complete
+== yazinca
+package="com.ozkan.widgets"
+text="Uyku borcu"
+package="com.ozkan.widgets"
+text="12 sa 10 dk"
+package="com.ozkan.widgets"
+text="Bu gece 22:10 gibi yatarsan borç 6 sa 50 dk olur."
+package="com.ozkan.widgets"
+text="Uyku ihtiyacın"
+package="com.ozkan.widgets"
+text="8 sa"
+package="com.ozkan.widgets"
+text="−"
+package="com.ozkan.widgets"
+text="+"
+package="com.ozkan.widgets"
+text="14 Aralık, Pazartesi"
+package="com.ozkan.widgets"
+text="6 sa 35 dk"
+package="com.ozkan.widgets"
+text="13 Aralık, Pazar"
+package="com.ozkan.widgets"
+text="8 sa"
+== hatalar

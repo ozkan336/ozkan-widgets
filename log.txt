@@ -1,0 +1,200 @@
+
+Welcome to Gradle 8.14.3!
+
+Here are the highlights of this release:
+ - Java 24 support
+ - GraalVM Native Image toolchain selection
+ - Enhancements to test reporting
+ - Build Authoring improvements
+
+For more details see https://docs.gradle.org/8.14.3/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :preBuild UP-TO-DATE
+> Task :preDebugBuild UP-TO-DATE
+> Task :generateDebugResValues
+> Task :generateDebugResources
+> Task :packageDebugResources
+> Task :processDebugNavigationResources
+> Task :preDebugUnitTestBuild UP-TO-DATE
+> Task :javaPreCompileDebug
+> Task :javaPreCompileDebugUnitTest
+> Task :writeDebugAarMetadata
+> Task :parseDebugLocalResources
+> Task :generateDebugRFile
+> Task :compileDebugLibraryResources
+> Task :checkDebugUnitTestAarMetadata
+
+> Task :compileDebugJavaWithJavac
+Note: /home/runner/work/ozkan-widgets/ozkan-widgets/native/android/java/TimerActivity.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :generateDebugUnitTestResValues
+> Task :mapDebugUnitTestSourceSetPaths
+> Task :bundleLibCompileToJarDebug
+> Task :bundleLibRuntimeToJarDebug
+> Task :generateDebugUnitTestResources
+> Task :extractDeepLinksDebug
+> Task :generateDebugUnitTestAssets UP-TO-DATE
+> Task :mergeDebugShaders
+> Task :compileDebugShaders NO-SOURCE
+> Task :generateDebugAssets UP-TO-DATE
+> Task :mergeDebugUnitTestResources
+> Task :mergeDebugAssets
+> Task :mergeDebugUnitTestAssets
+> Task :processDebugJavaRes NO-SOURCE
+> Task :processDebugUnitTestJavaRes NO-SOURCE
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :processDebugManifest
+> Task :app:javaPreCompileDebug
+> Task :processDebugUnitTestManifest
+> Task :app:checkDebugAarMetadata
+> Task :app:processDebugNavigationResources
+> Task :app:generateDebugResValues
+> Task :app:compileDebugNavigationResources
+> Task :app:mapDebugSourceSetPaths
+> Task :app:generateDebugResources
+> Task :app:mergeDebugResources
+> Task :app:packageDebugResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :app:processDebugMainManifest
+> Task :app:parseDebugLocalResources
+> Task :app:processDebugManifest
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:processDebugManifestForPackage
+> Task :app:javaPreCompileDebugUnitTest
+> Task :app:processDebugJavaRes NO-SOURCE
+> Task :app:processDebugUnitTestJavaRes NO-SOURCE
+> Task :writer:preBuild UP-TO-DATE
+> Task :writer:preDebugBuild UP-TO-DATE
+> Task :writer:javaPreCompileDebug
+> Task :writer:checkDebugAarMetadata
+> Task :writer:processDebugNavigationResources
+> Task :writer:compileDebugNavigationResources
+> Task :writer:generateDebugResValues
+> Task :writer:mapDebugSourceSetPaths
+> Task :writer:generateDebugResources
+> Task :writer:mergeDebugResources
+> Task :writer:packageDebugResources
+> Task :writer:createDebugCompatibleScreenManifests
+> Task :writer:parseDebugLocalResources
+> Task :writer:extractDeepLinksDebug
+> Task :writer:processDebugMainManifest
+> Task :processDebugUnitTestResources
+> Task :writer:processDebugManifest
+> Task :app:processDebugResources
+> Task :compileDebugUnitTestJavaWithJavac
+> Task :packageDebugUnitTestForUnitTest
+> Task :generateDebugUnitTestConfig
+
+> Task :app:compileDebugJavaWithJavac
+Note: /home/runner/work/ozkan-widgets/ozkan-widgets/native/android/java/TimerActivity.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :testDebugUnitTest
+
+RenderTest > screen STANDARD_ERROR
+    android.os.ServiceManager$ServiceNotFoundException: No service published for: healthconnect
+    	at android.os.ServiceManager.getServiceOrThrow(ServiceManager.java:203)
+    	at android.app.SystemServiceRegistry$145.createService(SystemServiceRegistry.java:2120)
+    	at android.app.SystemServiceRegistry$CachedServiceFetcher.getService(SystemServiceRegistry.java:2231)
+    	at android.app.SystemServiceRegistry.getSystemService(SystemServiceRegistry.java:1812)
+    	at android.app.ContextImpl.getSystemService(ContextImpl.java:2241)
+    	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+    	at org.robolectric.shadows.ShadowContextImpl$ContextImplReflector$$Reflector9.getSystemService(Unknown Source)
+    	at org.robolectric.shadows.ShadowContextImpl.getSystemService(ShadowContextImpl.java:83)
+    	at android.app.ContextImpl.getSystemService(ContextImpl.java)
+    	at android.content.ContextWrapper.getSystemService(ContextWrapper.java:936)
+    	at android.content.Context.getSystemService(Context.java:4503)
+    	at com.ozkan.widgets.sleep.SleepHealth$Api34.read(SleepHealth.java:136)
+    	at com.ozkan.widgets.sleep.SleepHealth.sync(SleepHealth.java:65)
+    	at com.ozkan.widgets.sleep.SleepActivity.onResume(SleepActivity.java:67)
+    	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+    	at org.robolectric.android.internal.RoboMonitoringInstrumentation.callActivityOnResume(RoboMonitoringInstrumentation.java:395)
+    	at android.app.Activity.performResume(Activity.java:9160)
+    	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+    	at org.robolectric.shadows.ActivityReflector$$Reflector19.performResume(Unknown Source)
+    	at org.robolectric.android.controller.ActivityController.lambda$resume$5(ActivityController.java:195)
+    	at org.robolectric.shadows.ShadowPausedLooper.runPaused(ShadowPausedLooper.java:264)
+    	at org.robolectric.android.controller.ComponentController.invokeWhilePaused(ComponentController.java:64)
+    	at org.robolectric.android.controller.ActivityController.resume(ActivityController.java:190)
+    	at org.robolectric.android.controller.ActivityController.setup(ActivityController.java:340)
+    	at com.ozkan.widgets.sleep.RenderTest.screen(RenderTest.java:138)
+    	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:524)
+    	at org.robolectric.internal.SandboxTestRunner.executeInSandbox(SandboxTestRunner.java:494)
+    	at org.robolectric.internal.SandboxTestRunner.access$900(SandboxTestRunner.java:67)
+    	at org.robolectric.internal.SandboxTestRunner$7.evaluate(SandboxTestRunner.java:442)
+    	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+    	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+    	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+    	at org.robolectric.internal.SandboxTestRunner.access$600(SandboxTestRunner.java:67)
+    	at org.robolectric.internal.SandboxTestRunner$6.evaluate(SandboxTestRunner.java:333)
+    	at org.robolectric.internal.SandboxTestRunner$3.evaluate(SandboxTestRunner.java:233)
+    	at org.robolectric.internal.SandboxTestRunner$5.lambda$evaluate$0(SandboxTestRunner.java:317)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:101)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+    	at java.base/java.lang.Thread.run(Thread.java:1583)
+
+RenderTest > sheets STANDARD_OUT
+    SORUN 1-normal 130x280 sleep_tall: sleep_fact_name_2 "İhtiyaç" cizilmedi
+    SORUN 1-normal 130x280 sleep_tall: sleep_fact_value_2 "8 sa" cizilmedi
+    SORUN 2-normal-gece-buyukyazi 130x280 sleep_tall: sleep_fact_name_2 "İhtiyaç" cizilmedi
+    SORUN 2-normal-gece-buyukyazi 130x280 sleep_tall: sleep_fact_value_2 "8 sa" cizilmedi
+    SORUN 3-agir 130x280 sleep_tall: sleep_fact_name_2 "İhtiyaç" cizilmedi
+    SORUN 3-agir 130x280 sleep_tall: sleep_fact_value_2 "8 sa 45 dk" cizilmedi
+    SORUN 4-eksik 130x280 sleep_tall: sleep_fact_name_2 "İhtiyaç" cizilmedi
+    SORUN 4-eksik 130x280 sleep_tall: sleep_fact_value_2 "8 sa" cizilmedi
+    SORUN 5-bekliyor 130x280 sleep_tall: sleep_fact_name_2 "İhtiyaç" cizilmedi
+    SORUN 5-bekliyor 130x280 sleep_tall: sleep_fact_value_2 "8 sa" cizilmedi
+    SORUN 6-izin 130x160 sleep_small: sleep_sub "Dokun, uyku iznini aç" kucuk yazi 10.5
+    SORUN 6-izin 130x280 sleep_tall: sleep_fact_name_2 "İhtiyaç" cizilmedi
+    SORUN 6-izin 130x280 sleep_tall: sleep_fact_value_2 "8 sa" cizilmedi
+    SORUN 7-veriyok 130x110 sleep_low: sleep_sub "Google Health'i bağla" kucuk yazi 10.5
+    SORUN 7-veriyok 130x160 sleep_small: sleep_sub "Google Health'i bağla" kucuk yazi 10.5
+    SORUN 7-veriyok 250x100 sleep_wide_low: sleep_sub "Google Health'i bağla" kucuk yazi 10.5
+    SORUN 7-veriyok 130x280 sleep_tall: sleep_sub "Google Health'i bağla" kucuk yazi 10.5
+    SORUN 7-veriyok 130x280 sleep_tall: sleep_fact_name_2 "İhtiyaç" cizilmedi
+    SORUN 7-veriyok 130x280 sleep_tall: sleep_fact_value_2 "8 sa" cizilmedi
+    SORUN 8-bitti 130x280 sleep_tall: sleep_fact_name_2 "İhtiyaç" cizilmedi
+    SORUN 8-bitti 130x280 sleep_tall: sleep_fact_value_2 "7 sa" cizilmedi
+    SORUN SAYISI 21
+
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:testDebugUnitTest NO-SOURCE
+> Task :writer:preDebugUnitTestBuild UP-TO-DATE
+> Task :writer:javaPreCompileDebugUnitTest
+> Task :writer:processDebugJavaRes NO-SOURCE
+> Task :writer:processDebugUnitTestJavaRes NO-SOURCE
+> Task :writer:processDebugManifestForPackage
+> Task :writer:processDebugResources
+> Task :writer:compileDebugJavaWithJavac
+> Task :writer:bundleDebugClassesToRuntimeJar
+> Task :writer:bundleDebugClassesToCompileJar
+> Task :writer:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :writer:testDebugUnitTest NO-SOURCE
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798021117173.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/ozkan-widgets/ozkan-widgets/preview/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 57s
+69 actionable tasks: 69 executed
+exit 0
