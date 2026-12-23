@@ -58,4 +58,32 @@
 <FrameLayout android:layout_width="4dp" android:layout_height="match_parent" />
 <TextView android:id="@+id/energy_rate_5" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="16sp" android:autoSizeStepGranularity="0.5sp" android:textColor="@color/sleep_ink" android:text="5" android:fontFamily="sans-serif-medium" android:background="@drawable/energy_btn" android:contentDescription="Enerjim 5 üzerinden 5" />
 </LinearLayout>
+<FrameLayout android:layout_width="1dp" android:layout_height="6dp" />
+<LinearLayout android:layout_width="match_parent" android:layout_height="32dp" android:orientation="horizontal" android:baselineAligned="false">
+<LinearLayout android:id="@+id/energy_tag_0" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:baselineAligned="false" android:background="@drawable/energy_btn" android:contentDescription="Spor" android:paddingTop="5dp" android:paddingBottom="5dp" android:paddingStart="2dp" android:paddingEnd="2dp">
+<ImageView android:id="@+id/energy_tag_icon_0" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:scaleType="fitCenter" android:importantForAccessibility="no" android:src="@drawable/ic_tag_spor" />
+</LinearLayout>
+<FrameLayout android:layout_width="4dp" android:layout_height="match_parent" />
+<LinearLayout android:id="@+id/energy_tag_1" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:baselineAligned="false" android:background="@drawable/energy_btn" android:contentDescription="Kafein" android:paddingTop="5dp" android:paddingBottom="5dp" android:paddingStart="2dp" android:paddingEnd="2dp">
+<ImageView android:id="@+id/energy_tag_icon_1" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:scaleType="fitCenter" android:importantForAccessibility="no" android:src="@drawable/ic_tag_kafein" />
+</LinearLayout>
+<FrameLayout android:layout_width="4dp" android:layout_height="match_parent" />
+<LinearLayout android:id="@+id/energy_tag_2" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:baselineAligned="false" android:background="@drawable/energy_btn" android:contentDescription="Yemek" android:paddingTop="5dp" android:paddingBottom="5dp" android:paddingStart="2dp" android:paddingEnd="2dp">
+<ImageView android:id="@+id/energy_tag_icon_2" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:scaleType="fitCenter" android:importantForAccessibility="no" android:src="@drawable/ic_tag_yemek" />
+</LinearLayout>
+</LinearLayout>
+<FrameLayout android:layout_width="1dp" android:layout_height="4dp" />
+<LinearLayout android:layout_width="match_parent" android:layout_height="32dp" android:orientation="horizontal" android:baselineAligned="false">
+<LinearLayout android:id="@+id/energy_tag_3" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:baselineAligned="false" android:background="@drawable/energy_btn" android:contentDescription="Şekerleme" android:paddingTop="5dp" android:paddingBottom="5dp" android:paddingStart="2dp" android:paddingEnd="2dp">
+<ImageView android:id="@+id/energy_tag_icon_3" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:scaleType="fitCenter" android:importantForAccessibility="no" android:src="@drawable/ic_tag_sekerleme" />
+</LinearLayout>
+<FrameLayout android:layout_width="4dp" android:layout_height="match_parent" />
+<LinearLayout android:id="@+id/energy_tag_4" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:baselineAligned="false" android:background="@drawable/energy_btn" android:contentDescription="Oyun" android:paddingTop="5dp" android:paddingBottom="5dp" android:paddingStart="2dp" android:paddingEnd="2dp">
+<ImageView android:id="@+id/energy_tag_icon_4" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:scaleType="fitCenter" android:importantForAccessibility="no" android:src="@drawable/ic_tag_oyun" />
+</LinearLayout>
+<FrameLayout android:layout_width="4dp" android:layout_height="match_parent" />
+<LinearLayout android:id="@+id/energy_tag_5" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:baselineAligned="false" android:background="@drawable/energy_btn" android:contentDescription="Müzik" android:paddingTop="5dp" android:paddingBottom="5dp" android:paddingStart="2dp" android:paddingEnd="2dp">
+<ImageView android:id="@+id/energy_tag_icon_5" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:scaleType="fitCenter" android:importantForAccessibility="no" android:src="@drawable/ic_tag_muzik" />
+</LinearLayout>
+</LinearLayout>
 </LinearLayout>

@@ -1,8 +1,11 @@
 package com.ozkan.widgets.energy;
 
+import android.Manifest;
 import android.app.Activity;
+import android.app.TimePickerDialog;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Typeface;
@@ -10,15 +13,18 @@ import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
+import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import com.ozkan.widgets.R;
 
+import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
@@ -87,6 +93,12 @@ public class EnergyActivity extends Activity {
         super.onRequestPermissionsResult(code, permissions, results);
         long took = SystemClock.elapsedRealtime() - askedAt;
         askedAt = 0;
+        if (code == 3) {
+            // İki kez reddedilmişse pencere hiç açılmaz: bildirim ayarına gönder.
+            if (!EnergyAsk.allowed(this) && took < 700) notificationSettings();
+            draw();
+            return;
+        }
         boolean granted = code == 1 ? EnergyHealth.missing(this).isEmpty() : EnergyHealth.has(this, EnergyHealth.BACKGROUND);
         if (code == 1 && EnergyHealth.has(this, EnergyHealth.SLEEP) && !EnergyHealth.has(this, EnergyHealth.BACKGROUND)) ask2();
         // İki kez reddedilen izni sistem pencere açmadan geri çevirir: o zaman ayar sayfası açılır.
@@ -142,7 +154,10 @@ public class EnergyActivity extends Activity {
 
             add(text("Şu an enerjin kaç?", 17, R.color.sleep_ink, true), 28);
             add(rating(f), 12);
-            add(text("1 bitik, 5 zımba gibi. Yanlış bastıysan 45 dakika içinde doğrusuna bas; aynısına basarsan silinir.", 13, R.color.sleep_soft, false), 8);
+            add(text("1 bitik, 5 zımba gibi. Yanlış bastıysan 15 dakika içinde doğrusuna bas; aynısına basarsan silinir. 15 dakikadan sonra her basış yeni kayıt.", 13, R.color.sleep_soft, false), 8);
+
+            asking();
+            tagging();
 
             add(text("Şu anı ne etkiliyor", 17, R.color.sleep_ink, true), 28);
             if (f.reasons.isEmpty()) add(text("Belirgin bir etken yok, eğri uyku saatinden geliyor.", 15, R.color.sleep_soft, false), 12);
@@ -196,6 +211,118 @@ public class EnergyActivity extends Activity {
         return row;
     }
 
+    private void asking() {
+        boolean on = EnergyAsk.on(this), allowed = EnergyAsk.allowed(this);
+        add(text("Bana sor", 17, R.color.sleep_ink, true), 28);
+        add(text(!on ? "Kapalı. Açarsan uyanışına göre günde 4 kez bildirimle sorar." : !allowed ? "Bildirim izni kapalı, soramıyor."
+            : "Uyanışından 2, 5,5, 9 ve 12,5 saat sonra bildirimle sorar. Yakında puan verdiysen o seferi atlar, gece yarısından sonra sormaz.", 15, R.color.sleep_soft, false), 8);
+        if (on && !allowed) add(button("Bildirim iznini aç", v -> {
+            askedAt = SystemClock.elapsedRealtime();
+            if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) requestPermissions(new String[] {Manifest.permission.POST_NOTIFICATIONS}, 3);
+            else notificationSettings();
+        }), 12);
+        add(button(on ? "Sormayı kapat" : "Sormayı aç", v -> {
+            EnergyAsk.turn(this, !on);
+            draw();
+        }), 12);
+    }
+
+    private void notificationSettings() {
+        try {
+            startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()));
+        } catch (RuntimeException ignored) {
+            // bu telefonda açılamıyor
+        }
+    }
+
+    private void tagging() {
+        long now = System.currentTimeMillis();
+        List<EnergyModel.Event> all = EnergyStore.events(this);
+        add(text("Ne yapıyorsun?", 17, R.color.sleep_ink, true), 28);
+        for (int r = 0; r < 2; r++) {
+            LinearLayout row = new LinearLayout(this);
+            for (int i = r * 3; i < r * 3 + 3; i++) {
+                int tag = i;
+                boolean on = EnergyStore.active(all, i, now);
+                TextView b = text(EnergyModel.TAG_NAME[i], 15, on ? R.color.sleep_on_accent : R.color.sleep_ink, true);
+                b.setGravity(Gravity.CENTER);
+                b.setBackground(round(on ? R.color.energy_now : R.color.sleep_box, 16));
+                b.setOnClickListener(v -> {
+                    EnergyWidgetProvider.tag(this, tag);
+                    draw();
+                });
+                LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, dp(48), 1);
+                if (i % 3 > 0) p.setMarginStart(dp(8));
+                row.addView(b, p);
+            }
+            add(row, r == 0 ? 12 : 8);
+        }
+        add(text("Spor, şekerleme, oyun ve müzikte bitince bir daha bas. Kafein ve yemekte tek dokunuş yeter. Unuttuğunu da sonradan ekleyebilirsin: bas, sonra aşağıda saatine dokunup düzelt.", 13, R.color.sleep_soft, false), 8);
+
+        for (int i = all.size() - 1; i >= 0; i--) {
+            EnergyModel.Event e = all.get(i);
+            if (now - e.start > EnergyModel.DAY) break;
+            LinearLayout row = new LinearLayout(this);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.addView(text(EnergyModel.TAG_NAME[e.tag], 15, R.color.sleep_soft, false), new LinearLayout.LayoutParams(0, -2, 1));
+            row.addView(chip(EnergyWidgetProvider.clock(e.start), EnergyModel.TAG_NAME[e.tag] + " başlangıcını değiştir", v -> pick(e, true)));
+            if (e.session()) row.addView(chip(e.end > 0 ? EnergyWidgetProvider.clock(e.end) : e.running(now) ? "sürüyor" : "bitiş?", EnergyModel.TAG_NAME[e.tag] + " bitişini değiştir", v -> pick(e, false)));
+            row.addView(chip("Sil", EnergyModel.TAG_NAME[e.tag] + " kaydını sil", v -> replace(e, null)));
+            add(row, 8);
+        }
+    }
+
+    private TextView chip(String label, String says, View.OnClickListener onClick) {
+        TextView v = text(label, 15, R.color.sleep_ink, true);
+        v.setGravity(Gravity.CENTER);
+        v.setMinHeight(dp(44));
+        v.setMinWidth(dp(56));
+        v.setPadding(dp(12), 0, dp(12), 0);
+        v.setBackground(round(R.color.sleep_box, 14));
+        v.setContentDescription(says);
+        v.setOnClickListener(onClick);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, -2);
+        p.setMarginStart(dp(6));
+        v.setLayoutParams(p);
+        return v;
+    }
+
+    /** Kaydı yenisiyle değiştirir; with null ise siler. */
+    private void replace(EnergyModel.Event old, EnergyModel.Event with) {
+        List<EnergyModel.Event> all = EnergyStore.events(this);
+        for (int i = 0; i < all.size(); i++) {
+            EnergyModel.Event e = all.get(i);
+            if (e.tag != old.tag || e.start != old.start || e.end != old.end) continue;
+            all.remove(i);
+            break;
+        }
+        if (with != null) all.add(with);
+        EnergyStore.saveEvents(this, all);
+        EnergyWidgetProvider.updateAll(this);
+        draw();
+    }
+
+    private void pick(EnergyModel.Event e, boolean start) {
+        ZonedDateTime from = EnergyWidgetProvider.local(start ? e.start : e.end > 0 ? e.end : System.currentTimeMillis());
+        new TimePickerDialog(this, (v, hour, minute) -> {
+            long now = System.currentTimeMillis();
+            EnergyModel.Event with = moved(e, start, hour, minute, now);
+            if (with == null) Toast.makeText(this, "Bu saat olmuyor: bitiş başlangıçtan sonra ve şu andan önce olmalı", Toast.LENGTH_LONG).show();
+            else replace(e, with);
+        }, from.getHour(), from.getMinute(), true).show();
+    }
+
+    /** Seçilen saate göre yeni kayıt; saat mantıksızsa null. Başlangıç geçmişteki en yakın o saat, bitiş başlangıçtan sonraki ilk o saattir. */
+    static EnergyModel.Event moved(EnergyModel.Event e, boolean start, int hour, int minute, long now) {
+        ZonedDateTime at = EnergyWidgetProvider.local(start ? now : e.start).withHour(hour).withMinute(minute).withSecond(0).withNano(0);
+        long t = at.toInstant().toEpochMilli();
+        if (start && t > now) t = at.minusDays(1).toInstant().toEpochMilli();
+        if (!start && t <= e.start) t = at.plusDays(1).toInstant().toEpochMilli();
+        long from = start ? t : e.start, to = start ? e.end : t;
+        if (to > now || to > 0 && (to <= from || to - from > EnergyModel.DAY / 2)) return null;
+        return new EnergyModel.Event(e.tag, from, to);
+    }
+
     private void learning(EnergyModel.Forecast f) {
         List<EnergyModel.Rating> all = EnergyStore.ratings(this);
         add(text("Seni öğrenme", 17, R.color.sleep_ink, true), 28);
@@ -214,11 +341,24 @@ public class EnergyActivity extends Activity {
             int k = kinds[i];
             if (sd[k] < 0.7 * EnergyModel.SPREAD[k] && Math.abs(w[k]) > 1.5 * sd[k]) row(says[i], EnergyWidgetProvider.signed(w[k]));
         }
+        int[] uses = new int[EnergyModel.TAGS];
+        for (EnergyModel.Event e : EnergyStore.events(this)) uses[e.tag]++;
+        for (int i = 0; i < EnergyModel.TAGS; i++) {
+            if (uses[i] == 0) continue;
+            String during = effect(w, sd, EnergyModel.BASE + 2 * i), after = effect(w, sd, EnergyModel.BASE + 2 * i + 1);
+            row(EnergyModel.TAG_NAME[i] + ", " + uses[i] + " kez", during == null && after == null ? "öğreniyor"
+                : (during == null ? "" : (EnergyModel.TYPICAL[i] > 0 ? "sırasında " : "ilk saat ") + during) + (during != null && after != null ? ", " : "") + (after == null ? "" : "sonra " + after));
+        }
         if (all.size() < EnergyModel.LEARNED_AT) add(text("İlk " + EnergyModel.LEARNED_AT + " puana kadar eğri çoğunlukla genel uyku modeline dayanır. Günün farklı saatlerinde puan verirsen daha hızlı öğrenir.", 13, R.color.sleep_soft, false), 12);
         for (int i = all.size() - 1; i >= Math.max(0, all.size() - 5); i--) {
             EnergyModel.Rating r = all.get(i);
             row(EnergyWidgetProvider.local(r.at).format(DateTimeFormatter.ofPattern("d MMM HH:mm", Locale.forLanguageTag("tr"))), "sen " + r.value + ", tahmin " + String.format(Locale.forLanguageTag("tr"), "%.1f", Math.max(1, Math.min(5, (r.shown - 10) / 20 + 1))));
         }
+    }
+
+    /** Etki ancak belirsizliği daralmış ve sıfırdan ayrılmışsa yazılır. */
+    private static String effect(double[] w, double[] sd, int i) {
+        return sd[i] < 0.7 * EnergyModel.SPREAD[i] && Math.abs(w[i]) > 1.5 * sd[i] ? EnergyWidgetProvider.signed(w[i]) : null;
     }
 
     private void pulse() {

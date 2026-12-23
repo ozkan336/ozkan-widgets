@@ -91,6 +91,8 @@ atlama veya silme.
     `EnergyHealth` nabız/HRV/adımı, `EnergyWeather` Çerkezköy havasını okur (Open-Meteo'ya sadece sabit koordinat
     gider), uykuyu `sleep/SleepBridge` verir. Puanlar `energy_widget` tercihlerinde `ad=değer` olarak durur:
     `EnergyModel.KEY` adlarını değiştirme, eski puanlar bozulur. 8 düzen, `native/gen_energy_layouts.py`.
+    Etiketler (spor, kafein...) `events` tercihinde durur ve öğrenmede her seferinde yeniden hesaplanır; `TAG_KEY`
+    adlarını değiştirme. `EnergyAsk` günde 4 kez bildirimle puan sorar, saatlemeyi 15 dakikalık iş yapar (alarm yok).
     Ekran süresi bilerek yok: PACKAGE_USAGE_STATS kara listede.
   - Honor launcher'ı hücreyi olduğundan ~%10 yüksek bildirir; bildirilen ölçüye göre resim çizen
     widget alttan üstten kesilir. Native layout'ta match_parent + ağırlık + autoSize kullan,
