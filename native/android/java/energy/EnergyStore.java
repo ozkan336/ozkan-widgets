@@ -128,20 +128,125 @@ final class EnergyStore {
         return false;
     }
 
-    // ---------- etiketler: her satır "başlangıç dakikası|ad|bitiş dakikası (0: yok)" ----------
+    // ---------- etiketler: "tags" her satır "yer|süren mi|ad", "events" her satır "başlangıç dakikası|yer|bitiş dakikası (0: yok)" ----------
 
-    /** Yanlış dokunuşu geri almak için: sürenler 3 dakika, tek dokunuşluklar 15 dakika. */
+    static final class Tag {
+        final int id;
+        final boolean timed;
+        final String name;
+
+        Tag(int id, boolean timed, String name) {
+            this.id = id;
+            this.timed = timed;
+            this.name = name;
+        }
+    }
+
+    /** v1.0.9'un hazır etiketleri: sadece kullanılmış olanlar Özkan'ın listesine taşınır. */
+    private static final String[][] OLD = {{"spor", "1", "Spor"}, {"kafein", "0", "Kafein"}, {"yemek", "0", "Yemek"}, {"sekerleme", "1", "Şekerleme"}, {"oyun", "1", "Oyun"}, {"muzik", "1", "Müzik"}};
+    private static final Locale TR = Locale.forLanguageTag("tr");
+    static final int NAME_MAX = 24;
+    /** Yanlış dokunuşu geri almak için: sürenlerde bu kadar, anlıklarda CORRECTS kadar süre var. */
     private static final long SLIP = 3 * EnergyModel.MIN;
 
+    static List<Tag> tags(Context c) {
+        SharedPreferences p = prefs(c);
+        if (!p.contains("tags")) {
+            String events = p.getString("events", "");
+            StringBuilder kept = new StringBuilder();
+            int id = 0;
+            for (String[] o : OLD) {
+                if (!events.contains("|" + o[0] + "|")) continue;
+                events = events.replace("|" + o[0] + "|", "|" + id + "|");
+                kept.append(id++).append('|').append(o[1]).append('|').append(o[2]).append('\n');
+            }
+            p.edit().putString("events", events).putString("tags", kept.toString()).apply();
+        }
+        List<Tag> out = new ArrayList<>();
+        for (String line : p.getString("tags", "").split("\n")) {
+            String[] f = line.split("\\|", 3);
+            if (f.length != 3) continue;
+            try {
+                int id = Integer.parseInt(f[0]);
+                if (id >= 0 && id < EnergyModel.TAGS) out.add(new Tag(id, f[1].equals("1"), f[2]));
+            } catch (NumberFormatException ignored) {
+                // bozuk satır: atla
+            }
+        }
+        return out;
+    }
+
+    private static void saveTags(Context c, List<Tag> all) {
+        StringBuilder b = new StringBuilder();
+        for (Tag t : all) b.append(t.id).append('|').append(t.timed ? 1 : 0).append('|').append(t.name).append('\n');
+        prefs(c).edit().putString("tags", b.toString()).apply();
+    }
+
+    static String clean(String name) {
+        String s = name.replaceAll("[|\\s]+", " ").trim();
+        if (s.length() > NAME_MAX) s = s.substring(0, NAME_MAX).trim();
+        return s.isEmpty() ? s : s.substring(0, 1).toUpperCase(TR) + s.substring(1);
+    }
+
+    private static Tag named(List<Tag> all, String name) {
+        for (Tag t : all) if (t.name.toLowerCase(TR).equals(name.toLowerCase(TR))) return t;
+        return null;
+    }
+
+    /** Yeni etiket; aynı adda varsa onu verir. Ad boşsa ya da yer kalmadıysa null. */
+    static Tag add(Context c, String raw, boolean timed) {
+        String name = clean(raw);
+        List<Tag> all = tags(c);
+        if (name.isEmpty()) return null;
+        Tag same = named(all, name);
+        if (same != null) return same;
+        for (int id = 0; id < EnergyModel.TAGS; id++) {
+            boolean free = true;
+            for (Tag t : all) free &= t.id != id;
+            if (!free) continue;
+            Tag t = new Tag(id, timed, name);
+            all.add(t);
+            saveTags(c, all);
+            return t;
+        }
+        return null;
+    }
+
+    /** Ad boşsa ya da başka bir etiketinkiyse değişmez. */
+    static boolean rename(Context c, Tag tag, String raw) {
+        String name = clean(raw);
+        List<Tag> all = tags(c);
+        Tag same = named(all, name);
+        if (name.isEmpty() || same != null && same.id != tag.id) return false;
+        for (int i = 0; i < all.size(); i++) if (all.get(i).id == tag.id) all.set(i, new Tag(tag.id, tag.timed, name));
+        saveTags(c, all);
+        return true;
+    }
+
+    /** Etiketi kullanımlarıyla siler; yeri sonraki etikete kalır. */
+    static void delete(Context c, Tag tag) {
+        List<EnergyModel.Event> events = events(c);
+        events.removeIf(e -> e.tag == tag.id);
+        saveEvents(c, events);
+        List<Tag> all = tags(c);
+        all.removeIf(t -> t.id == tag.id);
+        saveTags(c, all);
+    }
+
+    static String tagName(Context c, int id) {
+        for (Tag t : tags(c)) if (t.id == id) return t.name;
+        return "Etiket";
+    }
+
     static List<EnergyModel.Event> events(Context c) {
+        List<Tag> tags = tags(c); // eski kayıtları da taşır, önce çağrılmalı
         List<EnergyModel.Event> out = new ArrayList<>();
         for (String line : prefs(c).getString("events", "").split("\n")) {
             String[] p = line.split("\\|");
             if (p.length != 3) continue;
             try {
-                for (int i = 0; i < EnergyModel.TAGS; i++) {
-                    if (EnergyModel.TAG_KEY[i].equals(p[1])) out.add(new EnergyModel.Event(i, Long.parseLong(p[0]) * EnergyModel.MIN, Long.parseLong(p[2]) * EnergyModel.MIN));
-                }
+                int id = Integer.parseInt(p[1]);
+                for (Tag t : tags) if (t.id == id) out.add(new EnergyModel.Event(id, t.timed, Long.parseLong(p[0]) * EnergyModel.MIN, Long.parseLong(p[2]) * EnergyModel.MIN));
             } catch (NumberFormatException ignored) {
                 // bozuk satır: atla
             }
@@ -154,48 +259,47 @@ final class EnergyStore {
         sorted.sort((a, b) -> Long.compare(a.start, b.start));
         StringBuilder b = new StringBuilder();
         for (EnergyModel.Event e : sorted.subList(Math.max(0, sorted.size() - KEEP), sorted.size())) {
-            b.append(e.start / EnergyModel.MIN).append('|').append(EnergyModel.TAG_KEY[e.tag]).append('|').append(e.end / EnergyModel.MIN).append('\n');
+            b.append(e.start / EnergyModel.MIN).append('|').append(e.tag).append('|').append(e.end / EnergyModel.MIN).append('\n');
         }
         prefs(c).edit().putString("events", b.toString()).apply();
     }
 
-    /** Düğme şu an yanıyor mu: süren etiket ya da az önce basılmış tek dokunuşluk. */
+    /** Düğme şu an yanıyor mu: süren etiket ya da az önce basılmış anlık. */
     static boolean active(List<EnergyModel.Event> all, int tag, long now) {
-        for (EnergyModel.Event e : all) if (e.tag == tag && (e.session() ? e.running(now) : now - e.start < EnergyModel.CORRECTS)) return true;
+        for (EnergyModel.Event e : all) if (e.tag == tag && (e.timed ? e.running(now) : now - e.start < EnergyModel.CORRECTS)) return true;
         return false;
     }
 
     /** Etikete dokunuş: başlatır, bitirir ya da yanlış dokunuşu geri alır. Dönüş: ekranda söylenecek söz. */
-    static String tap(Context c, int tag, long now) {
+    static String tap(Context c, Tag tag, long now) {
         List<EnergyModel.Event> all = events(c);
-        String name = EnergyModel.TAG_NAME[tag];
         EnergyModel.Event last = null;
-        for (EnergyModel.Event e : all) if (e.tag == tag) last = e;
+        for (EnergyModel.Event e : all) if (e.tag == tag.id) last = e;
         String says;
-        if (EnergyModel.TYPICAL[tag] == 0) {
+        if (!tag.timed) {
             if (last != null && now - last.start < EnergyModel.CORRECTS) {
                 all.remove(last);
-                says = name + " silindi";
+                says = tag.name + " silindi";
             } else {
-                all.add(new EnergyModel.Event(tag, now, 0));
-                says = name + " kaydedildi";
+                all.add(new EnergyModel.Event(tag.id, false, now, 0));
+                says = tag.name + " kaydedildi";
             }
         } else if (last != null && last.running(now)) {
             all.remove(last);
             if (now - last.start < SLIP) {
-                says = name + " silindi";
+                says = tag.name + " silindi";
             } else {
-                all.add(new EnergyModel.Event(tag, last.start, now));
+                all.add(new EnergyModel.Event(tag.id, true, last.start, now));
                 long m = (now - last.start) / EnergyModel.MIN;
-                says = name + " bitti, " + (m < 60 ? m + " dk" : m / 60 + " sa " + m % 60 + " dk") + ". Enerjini de ver";
+                says = tag.name + " bitti, " + (m < 60 ? m + " dk" : m / 60 + " sa " + m % 60 + " dk") + ". Enerjini de ver";
             }
         } else if (last != null && last.end > 0 && now - last.end < SLIP) {
             all.remove(last);
-            all.add(new EnergyModel.Event(tag, last.start, 0));
-            says = name + " sürüyor";
+            all.add(new EnergyModel.Event(tag.id, true, last.start, 0));
+            says = tag.name + " sürüyor";
         } else {
-            all.add(new EnergyModel.Event(tag, now, 0));
-            says = name + " başladı, bitince yine bas";
+            all.add(new EnergyModel.Event(tag.id, true, now, 0));
+            says = tag.name + " başladı, bitince yine bas";
         }
         saveEvents(c, all);
         return says;
