@@ -106,7 +106,7 @@ public class SleepWidgetProvider extends AppWidgetProvider {
         if (size == WIDE) {
             v.setTextViewText(R.id.sleep_bed_name, tonight ? "Bu gece yatış" : "");
             v.setTextViewText(R.id.sleep_bed, tonight ? SleepStore.clock(s.bed) : "");
-            v.setTextViewText(R.id.sleep_bed_note, tonight ? (s.debtAfter == 0 ? "borç biter" : "borç " + SleepStore.span(s.debtAfter)) : "");
+            v.setTextViewText(R.id.sleep_bed_note, tonight ? (s.debtAfter == 0 ? (s.debt == 0 ? "borcun yok" : "borç biter") : "borç " + SleepStore.span(s.debtAfter)) : "");
         }
         if (size == LARGE) {
             for (int i = 0; i < DAY.length; i++) {

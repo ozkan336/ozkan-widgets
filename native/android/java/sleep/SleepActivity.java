@@ -128,6 +128,7 @@ public class SleepActivity extends Activity {
             : s.status == SleepStore.READ_ERROR ? "Health Connect okumaya hata verdi (" + SleepStore.readError(this) + "). İzinlerin tamam, sorun Google Health'te değil."
             : !ok && SleepStore.readRecords(this) > 0 ? "Health Connect'te uyku kaydı var ama hepsi 2 saatten kısa ya da 2 haftadan eski."
             : !ok ? "Health Connect'te son 2 haftadan hiç uyku kaydı yok. Google Health'te Bağlantılar → Partner apps → Health Connect'e gir, uyku yazma iznini aç ve oradaki senkron düğmesine bas."
+            : s.debt == 0 && s.fresh ? "Borcun yok: " + s.count + " gecenin ortalaması " + SleepStore.span(s.average) + "." + (s.bed >= 0 ? " Bu gece " + SleepStore.clock(s.bed) + " gibi yatman yeter." : "")
             : !s.fresh ? "Dün gecenin verisi henüz gelmedi. Fitbit'ini senkronla."
             : s.bed >= 0 ? "Bu gece " + SleepStore.clock(s.bed) + " gibi yatarsan borç " + (s.debtAfter == 0 ? "biter." : SleepStore.span(s.debtAfter) + " olur.") : "";
         if (!note.isEmpty()) add(text(note, 17, R.color.sleep_soft, false), 8);
