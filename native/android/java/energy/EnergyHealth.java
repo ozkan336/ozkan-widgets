@@ -295,7 +295,7 @@ final class EnergyHealth {
                         Map<Long, Long> out = new HashMap<>();
                         for (AggregateRecordsGroupedByDurationResponse<Long> r : rows) {
                             Long v = r.get(type);
-                            if (v != null) out.put(Math.floorDiv(r.getStartTime().toEpochMilli(), EnergyModel.HOUR), v);
+                            if (v != null && v > 0) out.put(Math.floorDiv(r.getStartTime().toEpochMilli(), EnergyModel.HOUR), v);
                         }
                         then.accept(out);
                     }
@@ -310,6 +310,18 @@ final class EnergyHealth {
                 note(c, what, e);
                 then.accept(null);
             }
+        }
+
+        private void walked(Instant from, Consumer<Map<Long, Long>> then) {
+            records(StepsRecord.class, "adım", from, -1, new ArrayList<>(), 6, all -> {
+                if (all == null) {
+                    then.accept(null);
+                    return;
+                }
+                Map<Long, Long> out = new HashMap<>();
+                for (StepsRecord r : oneSource(all)) out.merge(Math.floorDiv(r.getStartTime().toEpochMilli(), EnergyModel.HOUR), r.getCount(), Long::sum);
+                then.accept(out);
+            });
         }
 
         /** Son iki haftanın saat saat ortalama nabzı ve adımı. */
@@ -328,8 +340,12 @@ final class EnergyHealth {
                     EnergyStore.put(c, "hours", out);
                     then.run();
                 };
-                // Adımı süzmeye gerek yok: Health Connect aynı adımı iki uygulamadan saymaz.
-                if (has(c, STEPS)) group(StepsRecord.STEPS_COUNT_TOTAL, "adım", null, from, withSteps);
+                // Toplamı Health Connect verir, aynı adımı iki uygulamadan saymaz. Kaynak onun öncelik listesinde
+                // değilse toplam boş gelir: o zaman kayıtlar tek uygulamadan elle toplanır.
+                if (has(c, STEPS)) group(StepsRecord.STEPS_COUNT_TOTAL, "adım", null, from, total -> {
+                    if (total == null || !total.isEmpty()) withSteps.accept(total);
+                    else walked(from, withSteps);
+                });
                 else withSteps.accept(new HashMap<>());
             };
             if (has(c, HEART)) group(HeartRateRecord.BPM_AVG, "nabız", EnergyStore.prefs(c).getString("source", ""), from, withPulse);

@@ -35,6 +35,9 @@ public class EnergyWidgetProvider extends AppWidgetProvider {
     /** Düzenin seçildiği en küçük hücre, dp. */
     static final float[][] FROM = {{40, 40}, {220, 40}, {40, 100}, {120, 155}, {220, 100}, {240, 175}, {120, 290}, {240, 320}};
 
+    /** Grafiğin tepesi: enerji 85'in üstüne nadiren çıkar, boş yer kalmasın. */
+    private static final double CHART_TOP = 88;
+
     private static final int[] BAR = {R.id.energy_bar_0, R.id.energy_bar_1, R.id.energy_bar_2, R.id.energy_bar_3, R.id.energy_bar_4, R.id.energy_bar_5,
         R.id.energy_bar_6, R.id.energy_bar_7, R.id.energy_bar_8, R.id.energy_bar_9, R.id.energy_bar_10, R.id.energy_bar_11,
         R.id.energy_bar_12, R.id.energy_bar_13, R.id.energy_bar_14, R.id.energy_bar_15, R.id.energy_bar_16, R.id.energy_bar_17};
@@ -183,7 +186,7 @@ public class EnergyWidgetProvider extends AppWidgetProvider {
             int look = !f.ready || i < f.nowBar ? R.drawable.energy_bar_past : i == f.nowBar ? R.drawable.energy_bar_now
                 : i == dip ? R.drawable.energy_bar_dip : i == peak ? R.drawable.energy_bar_peak : R.drawable.energy_bar_next;
             v.setImageViewResource(BAR[i], look);
-            v.setInt(BAR[i], "setImageLevel", f.ready ? (int) Math.max(500, Math.min(10000, Math.round(f.bars[i] * 100))) : 500);
+            v.setInt(BAR[i], "setImageLevel", f.ready ? (int) Math.max(500, Math.min(10000, Math.round(f.bars[i] / CHART_TOP * 10000))) : 500);
         }
         v.setContentDescription(R.id.energy_chart, f.ready ? "Saat saat enerji tahmini, şu an " + Math.round(f.now) : "Henüz tahmin yok");
     }
