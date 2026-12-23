@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.ozkan.widgets.energy.RenderTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-23T13:48:01.700Z" hostname="runnervmee2he" time="8.882">
+  <properties/>
+  <testcase name="sheets" classname="com.ozkan.widgets.energy.RenderTest" time="8.733"/>
+  <testcase name="window" classname="com.ozkan.widgets.energy.RenderTest" time="0.059"/>
+  <testcase name="taps" classname="com.ozkan.widgets.energy.RenderTest" time="0.09"/>
+  <system-out><![CDATA[SORUN 1-normal 130x160 energy_small: energy_sub "Dip 15:04  Zirve 20:14" kucuk yazi 10.5
+SORUN 1-normal 130x280 energy_small: energy_sub "Dip 15:04  Zirve 20:14" kucuk yazi 10.5
+SORUN 2-normal-gece-buyukyazi 130x160 energy_small: energy_sub "Dip 15:04  Zirve 20:14" kucuk yazi 10.5
+SORUN 2-normal-gece-buyukyazi 130x280 energy_small: energy_sub "Dip 15:04  Zirve 20:14" kucuk yazi 10.5
+SORUN 3-sabah 130x160 energy_small: energy_sub "Zirve 10:42  Dip 15:12" kucuk yazi 10.5
+SORUN 3-sabah 130x280 energy_small: energy_sub "Zirve 10:42  Dip 15:12" kucuk yazi 10.5
+SORUN 5-bekliyor 130x160 energy_small: energy_label "Enerji, gece verisi yok" kucuk yazi 10.5
+SORUN 5-bekliyor 130x160 energy_small: energy_sub "Dip 15:04  Zirve 20:34" kucuk yazi 10.5
+SORUN 5-bekliyor 130x280 energy_small: energy_label "Enerji, gece verisi yok" kucuk yazi 10.5
+SORUN 5-bekliyor 130x280 energy_small: energy_sub "Dip 15:04  Zirve 20:34" kucuk yazi 10.5
+SORUN SAYISI 10
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
