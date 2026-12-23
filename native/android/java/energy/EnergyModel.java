@@ -353,16 +353,18 @@ public final class EnergyModel {
         for (int i = BASE; i < K; i++) f[i] = 0;
         for (Event e : events) {
             if (at < e.start || at - e.start > 16 * HOUR) continue;
-            double during, after;
+            double during, after, m = (at - e.start) / (double) MIN;
+            // Basar basmaz verilen puan etkinin değil, öncesinin puanıdır: etki 5. dakikada başlar, 15.'de tamdır.
+            double begun = clamp((m - 5) / 10, 0, 1);
             if (e.session()) {
                 long end = e.end > 0 ? e.end : e.start + (long) (usual[e.tag] * MIN);
                 if (e.running(now)) end = Math.max(end, now);
-                during = at < end ? 1 : 0;
+                during = at < end ? begun : 0;
                 after = at < end ? 0 : Math.exp(-(at - end) / (3.0 * HOUR));
             } else {
-                double m = (at - e.start) / (double) MIN;
-                during = clamp((75 - m) / 30, 0, 1);
-                after = (1 - during) * Math.exp(-Math.max(0, m - 75) / 180);
+                double first = clamp((75 - m) / 30, 0, 1);
+                during = first * begun;
+                after = (1 - first) * Math.exp(-Math.max(0, m - 75) / 180);
             }
             int i = BASE + 2 * e.tag;
             f[i] = Math.min(1, f[i] + during);
