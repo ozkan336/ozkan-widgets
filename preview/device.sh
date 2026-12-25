@@ -18,7 +18,7 @@ echo "== yorgunum"; txt Yorgunum; shot 05-kart1; dump; step
 n=6; for i in 1 2 3 4 5; do txt "İkisi de değil" || break; dump; shot 0$n-kart; n=$((n+1)); done; step
 shot 12-sonuc; echo "== yeniden, geri"; txt Yeniden; dump; txt Yorgunum; txt Geri; dump
 echo "== iyiyim"; txt İyiyim; dump; shot 13-iyi1; txt "Hep oturdum"; dump; txt "İkisi de değil"; dump; shot 14-iyi2
-echo "== claude"; txt Yeniden; txt Yorgunum; txt "Uykum var"; for i in 1 2 3 4; do txt "İkisi de değil" || break; done; shot 15-sonuc2
+echo "== claude"; txt Yeniden; txt Yorgunum; for i in 1 2 3 4 5; do txt "Uykum var" && continue; txt "İkisi de değil" || break; done; dump 9; shot 15-sonuc2
 txt "Claude'a sor"; sleep 6; shot 16-claude; adb shell dumpsys activity activities | grep -m3 "claude.ai" | cut -c1-300; adb logcat -d | grep "START u0.*claude.ai" | tail -1 | cut -c1-400
 echo "== sonradan sorma"; adb shell am force-stop com.android.chrome; adb shell am start -W -n $H >/dev/null; sleep 3
 adb shell am force-stop $P; adb shell "sed -i -E 's/(&quot;at&quot;:)([0-9]+)([0-9]{8})/\1\2\3/' /data/data/$P/shared_prefs/why_widget.xml"; NOW=$(adb shell date +%s); adb shell date @$((NOW+3900)); adb shell am start -W -n $H >/dev/null; sleep 5; shot 17-sonradan; dump; txt "İyi geldi"; dump; shot 18-bitti

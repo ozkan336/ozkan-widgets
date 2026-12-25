@@ -36,7 +36,8 @@ public class WhyWidgetProvider extends AppWidgetProvider {
 
     @Override
     public void onDisabled(Context c) {
-        WhySyncJob.cancel(c);
+        // Haber geç gelebilir: bu arada widget yeniden konduysa iş kalsın.
+        if (AppWidgetManager.getInstance(c).getAppWidgetIds(new ComponentName(c, WhyWidgetProvider.class)).length == 0) WhySyncJob.cancel(c);
     }
 
     @Override
@@ -65,6 +66,7 @@ public class WhyWidgetProvider extends AppWidgetProvider {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
         int[] ids = m.getAppWidgetIds(new ComponentName(c, WhyWidgetProvider.class));
         if (ids.length == 0) return;
+        WhySyncJob.ensure(c);
         WhyFlow.View v = WhyFlow.view(c, System.currentTimeMillis());
         for (int id : ids) update(c, m, id, v);
     }
@@ -100,7 +102,10 @@ public class WhyWidgetProvider extends AppWidgetProvider {
         WhyText.Say y = s.say;
         v.setTextViewText(R.id.why_label, y.label);
         v.setTextViewText(R.id.why_title, y.title);
-        if (size != LOW) v.setTextViewText(R.id.why_reason, y.why);
+        if (size != LOW) {
+            v.setTextViewText(R.id.why_reason, y.why);
+            v.setViewVisibility(R.id.why_reason, y.why.isEmpty() ? View.GONE : View.VISIBLE);
+        }
         v.setTextViewText(R.id.why_act, y.act);
         if (size == TALL || size == LARGE) {
             v.setTextViewText(R.id.why_note, y.note);

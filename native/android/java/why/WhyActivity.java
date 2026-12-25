@@ -58,7 +58,7 @@ public class WhyActivity extends Activity implements SensorEventListener {
         if (Build.VERSION.SDK_INT >= 30) {
             scroll.setOnApplyWindowInsetsListener((v, insets) -> {
                 android.graphics.Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
-                page.setPadding(dp(24) + bars.left, dp(24) + bars.top, dp(24) + bars.right, dp(24) + bars.bottom);
+                scroll.setPadding(bars.left, bars.top, bars.right, bars.bottom);
                 return insets;
             });
         }

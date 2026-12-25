@@ -10,8 +10,9 @@ from gen_sleep_layouts import HEAD, NS, RES, attrs, box, gap, root, size
 
 def para(id_, max_sp, color, w="match_parent", h="0dp", weight=None, bold=False, medium=False, min_sp=10, gravity="start|center_vertical", lines=3, value=None, **extra):
     """Kutusuna sığana kadar küçülen, birden çok satıra inebilen yazı."""
-    return "<TextView " + attrs(id=f"@+id/{id_}", **size(w, h, weight), gravity=gravity, includeFontPadding="false", maxLines=str(lines), breakStrategy="balanced", hyphenationFrequency="none",
-                                autoSizeTextType="uniform", autoSizeMinTextSize=f"{min_sp}sp", autoSizeMaxTextSize=f"{max_sp}sp", autoSizeStepGranularity="0.5sp",
+    # En küçük = en büyük olursa Android layout'u açarken hata verir.
+    fit = dict(autoSizeTextType="uniform", autoSizeMinTextSize=f"{min_sp}sp", autoSizeMaxTextSize=f"{max_sp}sp", autoSizeStepGranularity="0.5sp") if max_sp > min_sp else dict(textSize=f"{max_sp}sp")
+    return "<TextView " + attrs(id=f"@+id/{id_}", **size(w, h, weight), gravity=gravity, includeFontPadding="false", maxLines=str(lines), breakStrategy="balanced", hyphenationFrequency="none", **fit,
                                 textColor=f"@color/{color}", fontFamily="sans-serif-medium" if medium else None, textStyle="bold" if bold else None, text=value, **extra) + " />"
 
 
@@ -56,8 +57,8 @@ def note(**kw):
 
 
 def buttons(h="36dp"):
-    one = lambda i, t, w: para(i, 14, "sleep_ink", w="0dp", h="match_parent", weight=w, lines=1, medium=True, gravity="center", value=t, background="@drawable/why_card", paddingStart="6dp", paddingEnd="6dp")
-    return box("horizontal", [one("why_claude", "Claude'a sor", "6"), gap("6dp", "match_parent"), one("why_again", "Yeniden", "5")], h=h)
+    one = lambda i, t, w, **kw: para(i, 14, "sleep_ink", w="0dp", h="match_parent", weight=w, lines=1, medium=True, gravity="center", value=t, background="@drawable/why_card", paddingStart="6dp", paddingEnd="6dp", **kw)
+    return box("horizontal", [one("why_claude", "Claude'a sor", "6", layout_marginEnd="6dp"), one("why_again", "Yeniden", "5")], h=h)
 
 
 LAYOUTS = {
