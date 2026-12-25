@@ -77,6 +77,16 @@ public final class SleepStore {
         e.apply();
     }
 
+    static void fitbitDays(Context c, java.util.Set<Long> days) {
+        StringBuilder b = new StringBuilder(";");
+        for (long d : days) b.append(d).append(';');
+        prefs(c).edit().putString("fitbit_days", b.toString()).apply();
+    }
+
+    static boolean fromFitbit(Context c, long day) {
+        return prefs(c).getString("fitbit_days", ";").contains(";" + day + ";");
+    }
+
     /** Son okumanın izi: ne zaman, kaç kayıt, hangi uygulamalar, hata. Sorun çıkınca ekranda görünür. */
     static void trace(Context c, int records, String sources, String error) {
         prefs(c).edit().putLong("read_at", System.currentTimeMillis()).putInt("read_records", records)

@@ -2,10 +2,9 @@ package com.ozkan.widgets.sleep;
 
 import android.content.Context;
 
-import java.time.LocalDate;
 import java.util.Map;
 
-/** Enerji widget'ının uyku verisine açılan kapısı: aynı geceler, aynı borç. */
+/** "Yorgun musun?" widget'ının uyku verisine açılan kapısı. */
 public final class SleepBridge {
     private SleepBridge() {}
 
@@ -26,13 +25,10 @@ public final class SleepBridge {
         return SleepStore.need(c);
     }
 
-    public static int debt(Context c) {
-        return SleepStore.summarize(SleepStore.OK, SleepStore.need(c), SleepStore.parse(SleepStore.raw(c)), LocalDate.now().toEpochDay()).debt;
-    }
-
-    /** Her satır: kalkılan gün, uyunan, kalkış, yatakta uyanık (dakika). */
-    public static long[][] nights(Context c) {
+    /** Sadece Fitbit'in ölçtüğü geceler. Her satır: kalkılan gün, uyunan, kalkış, yatakta uyanık (dakika). */
+    public static long[][] fitbitNights(Context c) {
         Map<Long, SleepStore.Night> all = SleepStore.parse(SleepStore.raw(c));
+        all.keySet().removeIf(day -> !SleepStore.fromFitbit(c, day));
         long[][] out = new long[all.size()][];
         int i = 0;
         for (Map.Entry<Long, SleepStore.Night> e : all.entrySet()) {

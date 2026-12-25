@@ -1,4 +1,4 @@
-package com.ozkan.widgets.energy;
+package com.ozkan.widgets.why;
 
 import android.content.Context;
 import android.util.Log;
@@ -13,16 +13,16 @@ import java.net.URL;
 import java.util.TreeMap;
 
 /** Çerkezköy'ün saatlik havası (Open-Meteo, anahtarsız). Dışarı giden tek şey ilçenin sabit koordinatı. */
-final class EnergyWeather {
-    private EnergyWeather() {}
+final class WhyWeather {
+    private WhyWeather() {}
 
     private static final String FROM = "https://api.open-meteo.com/v1/forecast?latitude=41.29&longitude=28.00"
         + "&hourly=apparent_temperature,surface_pressure,shortwave_radiation&past_days=2&forecast_days=3&timeformat=unixtime&timezone=GMT";
-    private static final long EVERY = 2 * EnergyModel.HOUR;
+    private static final long EVERY = WhyModel.HOUR;
 
     static void refresh(Context c, Runnable then) {
         long now = System.currentTimeMillis();
-        if (now - EnergyStore.prefs(c).getLong("weather_at", 0) < EVERY) {
+        if (now - WhyStore.prefs(c).getLong("weather_at", 0) < EVERY) {
             then.run();
             return;
         }
@@ -30,11 +30,11 @@ final class EnergyWeather {
             try {
                 TreeMap<Long, double[]> hours = parse(download());
                 if (!hours.isEmpty()) {
-                    EnergyStore.put(c, "weather", hours);
-                    EnergyStore.prefs(c).edit().putLong("weather_at", now).apply();
+                    WhyStore.put(c, "weather", hours);
+                    WhyStore.prefs(c).edit().putLong("weather_at", now).apply();
                 }
             } catch (Exception e) {
-                Log.w("EnergyWeather", "hava alınamadı", e); // internet yoksa eldeki tahmin sürer
+                Log.w("WhyWeather", "hava alınamadı", e); // internet yoksa eldeki saatler sürer
             }
             c.getMainExecutor().execute(then);
         }).start();

@@ -21,7 +21,7 @@ yüzden minimum tutulur.
 - android.permission.health.READ_SLEEP (uyku borcu widget'ı, Health Connect'ten sadece uyku; Özkan 23 Aralık 2026'da onayladı)
 - android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND (aynı widget app kapalıyken yenilensin diye; aynı gün onayladı)
 - android.permission.health.READ_HEART_RATE, READ_RESTING_HEART_RATE, READ_HEART_RATE_VARIABILITY, READ_STEPS
-  (enerji widget'ı; Özkan 23 Aralık 2026'da dördünü de onayladı. Pil widget'ı da aynılarını kullanır)
+  ("Yorgun musun?" widget'ı; Özkan 23 Aralık 2026'da eski enerji widget'ı için dördünü de onayladı, widget 25 Aralık'ta değişti. Pil widget'ı da aynılarını kullanır)
 
 Health Connect'ten başka veri türü (kilo, SpO2, sıcaklık vb.) okumak da yeni izindir: önce sor.
 
@@ -86,23 +86,30 @@ atlama veya silme.
     okur (Android 14+ sistem API'si, kütüphane yok), `SleepStore` 14 gecelik borcu hesaplar,
     `SleepSyncJob` ~15 dakikada bir bakar, `SleepActivity` izin + ayar ekranı. 8 düzen,
     `native/gen_sleep_layouts.py` ile üretilir.
-  - **Enerji widget'ı native'dir** (`native/android/java/energy/`): `EnergyModel` saf Java'dır (Android yok, düz
-    `javac` ile test edilir): uyku modelinin eğrisi + günün düzeltmeleri + 1-5 puanlardan öğrenme.
-    `EnergyHealth` nabız/HRV/adımı, `EnergyWeather` Çerkezköy havasını okur (Open-Meteo'ya sadece sabit koordinat
-    gider), uykuyu `sleep/SleepBridge` verir. Puanlar `energy_widget` tercihlerinde `ad=değer` olarak durur:
-    `EnergyModel.KEY` adlarını değiştirme, eski puanlar bozulur. 8 düzen, `native/gen_energy_layouts.py`.
-    Etiketleri Özkan `EnergyActivity`'de kendi yazar (en çok 24; `tags` ve `events` tercihleri, öğrenmede her seferinde
-    yeniden hesaplanır). Widget'a etiket düğmesi KOYMA: denendi, kalabalık buldu. `EnergyAsk` günde 4 kez bildirimle puan sorar, saatlemeyi 15 dakikalık iş yapar (alarm yok).
-    Ekran süresi bilerek yok: PACKAGE_USAGE_STATS kara listede.
+  - **"Yorgun musun?" widget'ı native'dir** (`native/android/java/why/`): eski enerji widget'ının yerini aldı. Akinator gibi
+    iki kart gösterir (en az 2, en çok 5), sonunda olası sebep + tek öneri söyler. Yapay zekâ yok.
+    `WhyModel` saf Java'dır (Android yok, düz `javac` ile test edilir). Sebepler, kartlar ve ağırlıklar
+    `native/gen_why_tables.py` içindedir ve `WhyTables.java`'yı üretir; ağırlıklar elle verilmiş tahmindir, ölçüm değildir.
+    Cümleler `WhyText`, adımlar `WhyFlow`, saklama `WhyStore` (`why_widget` tercihleri), ekran `WhyActivity`.
+    5 boy x 2 düzen, `native/gen_why_layouts.py` ile üretilir. `WhyTap` görünmez ekrandır: ışığı okur
+    (arka plandaki app sensörü okuyamaz) ve Claude'u açar.
+    - PUAN, skor, seri, etiket düğmesi ve bildirimle soru KOYMA: denendi, Özkan saçma ve kalabalık buldu.
+    - Dil "olabilir" dilidir, yüzde yazılmaz. Nabız ve HRV sebep seçmez, sadece not düşer. Eksik veri "hayır" sayılmaz.
+    - Sebep ve kart anahtarlarını (`uykusuz`, `suphe` gibi) değiştirme, eski kayıtlar bozulur.
+    - Veri kaynağı (Özkan'ın kararı, 25 Aralık 2026): uyku sadece Fitbit'ten; gece HRV, dinlenik nabız ve gündüz HRV
+      Huawei'den (Health Sync). Huawei'nin olmadığı gün Fitbit'inki kullanılır ama sadece kendi ortalamasıyla kıyaslanır.
+      Stres hiçbir yerden okunmaz.
+    - Ekran süresi kabadır (15 dakikada bir "ekran açık mı"): PACKAGE_USAGE_STATS kara listede.
   - **Pil widget'ı native'dir** (`native/android/java/battery/`): Garmin Body Battery benzeri. `BatteryModel` saf Java'dır (düz `javac` ile
     test edilir): son 9 gün 15 dakikalık dilimlerle baştan oynatılır, uyku doldurur, nabız ve hareket boşaltır, her şey Özkan'ın kendi
     ortalamasına göre. Kaynak kararı Özkan'ın (25 Aralık 2026), değiştirme: uyku sadece Fitbit; nabız, dinlenik nabız, gece ve gündüz HRV
     Huawei (Health Sync); Huawei'nin uyku ve stres verisi alınmaz. Fitbit nabzı/HRV'si sadece Huawei boşsa ve kendi ortalamasıyla.
-    Puan İSTEMEZ: tek girdi "Daha doluyum / Daha boşum" (`fixes`). İzinler enerji widget'ıyla ortak. 8 düzen, `native/gen_battery_layouts.py`.
+    Puan İSTEMEZ: tek girdi "Daha doluyum / Daha boşum" (`fixes`). İzinler "Yorgun musun?" ile ortak. `energy_colors.xml` ve `energy_btn.xml` eski enerji widget'ından kaldı, pil kullanır: silme. 8 düzen, `native/gen_battery_layouts.py`.
   - Honor launcher'ı hücreyi olduğundan ~%10 yüksek bildirir; bildirilen ölçüye göre resim çizen
     widget alttan üstten kesilir. Native layout'ta match_parent + ağırlık + autoSize kullan,
     yazıya wrap_content yükseklik güvenme.
-  - Sağlık verisi (uyku, nabız, HRV, adım, enerji puanları) telefonda kalır: ağa, log'a veya repoya yazılmaz.
+  - Sağlık verisi (uyku, nabız, HRV, adım, yorgunluk cevapları) telefonda kalır: ağa, log'a veya repoya yazılmaz.
+    Tek istisna "Claude'a sor": mesaj Claude'da hazır açılır, sadece Özkan gönderirse gider.
   - RemoteViews'ta bir layout'ta olmayan bir view id'sine dokunmak widget'ı bozar:
     Java'nın dokunduğu her id, o boyutun layout'unda olmalı.
   - Kütüphane (`react-native-android-widget`) widget'ları resim olarak çizer; saniye saniye
