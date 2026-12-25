@@ -1,0 +1,6 @@
+plugins { id 'com.android.application' }
+android { namespace 'com.ozkan.widgets'; compileSdk 36
+  defaultConfig { applicationId 'com.ozkan.widgets'; minSdk 24; targetSdk 36; versionCode 1; versionName 'test' }
+  compileOptions { sourceCompatibility 17; targetCompatibility 17 }
+  lint { checkReleaseBuilds false }
+  sourceSets { main { java.srcDirs = ['../../native/android/java']; res.srcDirs = ['../../native/android/res'] } } }
