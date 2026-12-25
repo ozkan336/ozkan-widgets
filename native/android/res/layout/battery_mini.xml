@@ -4,10 +4,14 @@
 <TextView android:id="@+id/battery_label" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="2" android:gravity="start|center_vertical" android:includeFontPadding="false" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="15sp" android:autoSizeStepGranularity="0.5sp" android:textColor="@color/sleep_soft" android:text="Pil" />
 <TextView android:id="@+id/battery_hero" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="4" android:gravity="start|center_vertical" android:includeFontPadding="false" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="12sp" android:autoSizeMaxTextSize="48sp" android:autoSizeStepGranularity="0.5sp" android:textColor="@color/sleep_ink" android:textStyle="bold" />
 </LinearLayout>
-<LinearLayout android:layout_width="0dp" android:layout_height="16dp" android:layout_weight="1" android:orientation="horizontal" android:baselineAligned="false" android:gravity="center_vertical">
+<LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:baselineAligned="false">
+<FrameLayout android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="1" />
+<LinearLayout android:layout_width="match_parent" android:layout_height="18dp" android:orientation="horizontal" android:baselineAligned="false" android:gravity="center_vertical">
 <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="@drawable/battery_shell" android:padding="3dp">
 <ImageView android:id="@+id/battery_gauge" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/battery_fill_full" />
 </FrameLayout>
 <ImageView android:layout_width="3dp" android:layout_height="7dp" android:layout_marginStart="2dp" android:importantForAccessibility="no" android:src="@drawable/battery_tip" />
+</LinearLayout>
+<FrameLayout android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="1" />
 </LinearLayout>
 </LinearLayout>

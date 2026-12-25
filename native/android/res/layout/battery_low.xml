@@ -12,5 +12,5 @@
 <ImageView android:layout_width="3dp" android:layout_height="7dp" android:layout_marginStart="2dp" android:importantForAccessibility="no" android:src="@drawable/battery_tip" />
 </LinearLayout>
 <FrameLayout android:layout_width="1dp" android:layout_height="4dp" />
-<TextView android:id="@+id/battery_sub" android:layout_width="match_parent" android:layout_height="16dp" android:gravity="start|center_vertical" android:includeFontPadding="false" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="13sp" android:autoSizeStepGranularity="0.5sp" android:textColor="@color/sleep_soft" />
+<TextView android:id="@+id/battery_sub" android:layout_width="match_parent" android:layout_height="16dp" android:gravity="start|center_vertical" android:includeFontPadding="false" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="6sp" android:autoSizeMaxTextSize="13sp" android:autoSizeStepGranularity="0.5sp" android:textColor="@color/sleep_soft" />
 </LinearLayout>

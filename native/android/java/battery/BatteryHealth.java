@@ -11,7 +11,6 @@ import android.health.connect.ReadRecordsRequestUsingFilters;
 import android.health.connect.ReadRecordsResponse;
 import android.health.connect.TimeInstantRangeFilter;
 import android.health.connect.datatypes.AggregationType;
-import android.health.connect.datatypes.DataOrigin;
 import android.health.connect.datatypes.HeartRateRecord;
 import android.health.connect.datatypes.HeartRateVariabilityRmssdRecord;
 import android.health.connect.datatypes.Record;
@@ -50,7 +49,6 @@ final class BatteryHealth {
     static final String[] BODY = {SLEEP, HEART, RESTING, VARIABILITY, STEPS};
     private static final String TAG = "BatteryHealth";
     private static final int DAYS = 30, SLOT_DAYS = 14;
-    private static final long FIND_EVERY = 6 * BatteryModel.HOUR;
 
     static boolean supported() {
         return Build.VERSION.SDK_INT >= 34;
@@ -120,7 +118,7 @@ final class BatteryHealth {
             }
             BatteryStore.prefs(c).edit().remove("error").putLong("read_at", System.currentTimeMillis()).apply();
             Api34 a = new Api34(c, health);
-            a.sleep(() -> a.variability(() -> a.resting(() -> a.find(() -> a.slots(then)))));
+            a.sleep(() -> a.variability(() -> a.resting(() -> a.slots(then))));
         }
 
         private <T extends Record> void records(Class<T> type, String what, Instant from, long page, List<T> into, int pagesLeft, Consumer<List<T>> then) {
@@ -251,34 +249,47 @@ final class BatteryHealth {
             });
         }
 
-        /** Nabzı yazan uygulamaların tam adı: toplam alırken süzgece lazım. Bir kez bulununca seyrek bakılır. */
-        private void find(Runnable then) {
-            SharedPreferences p = BatteryStore.prefs(c);
-            boolean known = !p.getString("source0", "").isEmpty();
-            if (!has(c, HEART) || now.toEpochMilli() - p.getLong("find_at", 0) < (known ? FIND_EVERY : 0)) {
-                then.run();
-                return;
-            }
-            records(HeartRateRecord.class, "nabız kaynağı", now.minus(Duration.ofHours(36)), -1, new ArrayList<>(), 3, all -> {
-                if (all != null) {
-                    List<Map<String, Integer>> counts = List.of(new HashMap<>(), new HashMap<>());
-                    for (HeartRateRecord r : all) if (device(source(r)) >= 0) counts.get(device(source(r))).merge(source(r), r.getSamples().size(), Integer::sum);
-                    SharedPreferences.Editor e = p.edit().putLong("find_at", now.toEpochMilli());
-                    for (int dev = 0; dev < 2; dev++) {
-                        String best = null;
-                        for (Map.Entry<String, Integer> n : counts.get(dev).entrySet()) if (best == null || n.getValue() > counts.get(dev).get(best)) best = n.getKey();
-                        if (best != null) e.putString("source" + dev, best);
+        /**
+         * Nabız örnekleri kendi saatlerine göre dilimlere bölünür. Health Connect'in hazır ortalaması kullanılmaz:
+         * bir saatlik kaydın tamamını başladığı dilime yazıyor (denendi). Sayfa sayfa toplanır, örnekler bellekte birikmez.
+         */
+        private void pulse(Instant from, long page, int pagesLeft, List<Map<Long, long[]>> into, Consumer<List<Map<Long, long[]>>> then) {
+            ReadRecordsRequestUsingFilters.Builder<HeartRateRecord> b = new ReadRecordsRequestUsingFilters.Builder<>(HeartRateRecord.class)
+                .setTimeRangeFilter(new TimeInstantRangeFilter.Builder().setStartTime(from).setEndTime(now.plusSeconds(60)).build())
+                .setPageSize(2000);
+            if (page != -1) b.setPageToken(page);
+            try {
+                health.readRecords(b.build(), main, new OutcomeReceiver<ReadRecordsResponse<HeartRateRecord>, HealthConnectException>() {
+                    @Override
+                    public void onResult(ReadRecordsResponse<HeartRateRecord> r) {
+                        for (HeartRateRecord h : r.getRecords()) {
+                            int dev = device(source(h));
+                            if (dev < 0) continue;
+                            for (HeartRateRecord.HeartRateSample x : h.getSamples()) {
+                                long[] sum = into.get(dev).computeIfAbsent(Math.floorDiv(x.getTime().toEpochMilli(), BatteryModel.SLOT), k -> new long[2]);
+                                sum[0] += x.getBeatsPerMinute();
+                                sum[1]++;
+                            }
+                        }
+                        if (r.getNextPageToken() != -1 && pagesLeft > 1) pulse(from, r.getNextPageToken(), pagesLeft - 1, into, then);
+                        else then.accept(into);
                     }
-                    e.apply();
-                }
-                then.run();
-            });
+
+                    @Override
+                    public void onError(HealthConnectException e) {
+                        note(c, "nabız", e);
+                        then.accept(null);
+                    }
+                });
+            } catch (RuntimeException e) {
+                note(c, "nabız", e);
+                then.accept(null);
+            }
         }
 
-        private void group(AggregationType<Long> type, String what, String source, Instant from, Consumer<Map<Long, Long>> then) {
+        private void group(AggregationType<Long> type, String what, Instant from, Consumer<Map<Long, Long>> then) {
             AggregateRecordsRequest.Builder<Long> b = new AggregateRecordsRequest.Builder<Long>(new TimeInstantRangeFilter.Builder().setStartTime(from).setEndTime(now).build())
                 .addAggregationType(type);
-            if (source != null) b.addDataOriginsFilter(new DataOrigin.Builder().setPackageName(source).build());
             try {
                 health.aggregateGroupByDuration(b.build(), Duration.ofMillis(BatteryModel.SLOT), main, new OutcomeReceiver<List<AggregateRecordsGroupedByDurationResponse<Long>>, HealthConnectException>() {
                     @Override
@@ -303,19 +314,13 @@ final class BatteryHealth {
             }
         }
 
-        private void pulse(int dev, Instant from, Consumer<Map<Long, Long>> then) {
-            String source = BatteryStore.prefs(c).getString("source" + dev, "");
-            if (!has(c, HEART) || source.isEmpty()) then.accept(new HashMap<>());
-            else group(HeartRateRecord.BPM_AVG, "nabız", source, from, then);
-        }
-
         /** Toplamı Health Connect verir, aynı adımı iki uygulamadan saymaz. Kaynak öncelik listesinde değilse boş gelir: tek uygulamadan elle toplanır. */
         private void steps(Instant from, Consumer<Map<Long, Long>> then) {
             if (!has(c, STEPS)) {
                 then.accept(new HashMap<>());
                 return;
             }
-            group(StepsRecord.STEPS_COUNT_TOTAL, "adım", null, from, total -> {
+            group(StepsRecord.STEPS_COUNT_TOTAL, "adım", from, total -> {
                 if (total == null || !total.isEmpty()) {
                     then.accept(total);
                     return;
@@ -342,23 +347,37 @@ final class BatteryHealth {
             });
         }
 
-        /** Son iki haftanın 15 dakikalık nabzı ve adımı. Huawei boşsa o dilime Fitbit'inki, cihazı işaretlenerek girer. */
+        /** 15 dakikalık nabız ve adım. Huawei boşsa o dilime Fitbit'inki, cihazı işaretlenerek girer. Günde bir iki hafta, arada son iki gün okunur. */
         private void slots(Runnable then) {
-            long last = Math.floorDiv(now.toEpochMilli(), BatteryModel.SLOT), first = last - SLOT_DAYS * BatteryModel.DAY / BatteryModel.SLOT;
+            SharedPreferences p = BatteryStore.prefs(c);
+            boolean full = p.getString("slots", "").isEmpty() || Math.abs(now.toEpochMilli() - p.getLong("full_at", 0)) > BatteryModel.DAY;
+            long day = BatteryModel.DAY / BatteryModel.SLOT, last = Math.floorDiv(now.toEpochMilli(), BatteryModel.SLOT), oldest = last - SLOT_DAYS * day, first = full ? oldest : last - 2 * day;
             Instant from = Instant.ofEpochMilli(first * BatteryModel.SLOT);
-            pulse(BatteryModel.WATCH, from, watch -> pulse(BatteryModel.BAND, from, band -> steps(from, steps -> {
-                TreeMap<Long, double[]> old = BatteryStore.series(c, "slots", 3), out = new TreeMap<>();
+            Consumer<List<Map<Long, long[]>>> withPulse = beats -> steps(from, steps -> {
+                TreeMap<Long, double[]> old = BatteryStore.series(c, "slots", 3), out = new TreeMap<>(old.subMap(oldest, Math.max(oldest, first)));
                 for (long s = first; s <= last; s++) {
-                    double[] was = old.getOrDefault(s, new double[3]);
-                    Long a = watch == null ? null : watch.get(s), b = band == null ? null : band.get(s);
-                    boolean failed = watch == null || band == null; // okunamadı: eldeki kalır. Boş: o dilimde veri yok.
-                    double bpm = a != null ? a : failed ? was[0] : b != null ? b : 0, dev = a != null ? BatteryModel.WATCH : failed ? was[1] : BatteryModel.BAND;
-                    double walked = steps == null ? was[2] : steps.getOrDefault(s, 0L);
-                    if (bpm > 0 || walked > 0) out.put(s, new double[] {bpm, dev, walked});
+                    double[] was = old.getOrDefault(s, new double[3]), now = {0, 0, 0};
+                    // null: okunamadı, eldeki kalır. Boş: o dilimde veri yok.
+                    if (beats == null) {
+                        now[0] = was[0];
+                        now[1] = was[1];
+                    } else {
+                        for (int dev = 0; dev < 2 && now[0] == 0; dev++) {
+                            long[] sum = beats.get(dev).get(s);
+                            if (sum == null) continue;
+                            now[0] = Math.round(sum[0] / (double) sum[1]);
+                            now[1] = dev;
+                        }
+                    }
+                    now[2] = steps == null ? was[2] : steps.getOrDefault(s, 0L);
+                    if (now[0] > 0 || now[2] > 0) out.put(s, now);
                 }
                 BatteryStore.put(c, "slots", out);
+                if (full && beats != null && steps != null) p.edit().putLong("full_at", this.now.toEpochMilli()).apply();
                 then.run();
-            })));
+            });
+            if (has(c, HEART)) pulse(from, -1, 60, List.of(new HashMap<>(), new HashMap<>()), withPulse);
+            else withPulse.accept(List.of(new HashMap<>(), new HashMap<>()));
         }
     }
 }

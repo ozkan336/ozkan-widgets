@@ -27,7 +27,7 @@ def hero(**kw):
 
 
 def sub(h="18dp", **kw):
-    return text("battery_sub", 13, "sleep_soft", h=h, **kw)
+    return text("battery_sub", 13, "sleep_soft", h=h, min_sp=6, **kw)
 
 
 def gauge(w="match_parent", h="16dp", weight=None):
@@ -70,7 +70,7 @@ def root(orientation, children, h=16, v=16):
 
 LAYOUTS = {
     # 2x1
-    "battery_mini": root("horizontal", [box("vertical", [label(weight="2"), hero(weight="4")], w="0dp", weight="1"), gauge(w="0dp", weight="1")], 14, 8),
+    "battery_mini": root("horizontal", [box("vertical", [label(weight="2"), hero(weight="4")], w="0dp", weight="1"), box("vertical", [gap(h="0dp", weight="1"), gauge(h="18dp"), gap(h="0dp", weight="1")], w="0dp", weight="1")], 14, 8),
     # 4x1
     "battery_flat": root("horizontal", [box("vertical", [label(weight="2"), hero(weight="4")], w="0dp", weight="5"), gap("12dp", "match_parent"),
                                         box("vertical", [gap(h="0dp", weight="1"), gauge(h="18dp"), gap(h="4dp"), sub(), gap(h="0dp", weight="1")], w="0dp", weight="12")], 16, 8),
