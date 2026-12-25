@@ -55,10 +55,7 @@ public class BatteryWidgetProvider extends AppWidgetProvider {
     public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
         BatterySyncJob.ensure(c);
         updateAll(c);
-        PendingResult pending = goAsync();
-        BatteryHealth.sync(c, () -> {
-            if (pending != null) pending.finish();
-        });
+        BatterySyncJob.now(c);
     }
 
     @Override
@@ -161,7 +158,7 @@ public class BatteryWidgetProvider extends AppWidgetProvider {
         if (stale(f, now)) return f.lastPulse == 0 ? "Nabız verisi yok" : "Son nabız " + clock(f.lastPulse);
         String morning = "Sabah " + Math.round(f.morning);
         if (f.sport >= 8 && f.sport >= f.tense) return morning + ", spor " + eaten(f.sport);
-        if (f.tense >= 8) return morning + ", yüksek nabız " + eaten(f.tense);
+        if (f.tense >= 8) return morning + ", nabız " + eaten(f.tense);
         if (f.move >= 12) return morning + ", hareket " + eaten(f.move);
         double all = f.sport + f.move + f.tense + f.rest;
         return all < 3 ? morning + " ile kalktın" : morning + ", gün " + eaten(all);
