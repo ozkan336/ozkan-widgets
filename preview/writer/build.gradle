@@ -1,0 +1,6 @@
+plugins { id 'com.android.application' }
+android { namespace 'com.ozkan.sleepwriter'; compileSdk 36
+  defaultConfig { applicationId 'com.test'; minSdk 34; targetSdk 36; versionCode 1; versionName '1' }
+  flavorDimensions 'kim'
+  productFlavors { fitbit { dimension 'kim'; applicationIdSuffix '.fitbit' }; huawei { dimension 'kim'; applicationIdSuffix '.healthsync' } }
+  compileOptions { sourceCompatibility 17; targetCompatibility 17 } }

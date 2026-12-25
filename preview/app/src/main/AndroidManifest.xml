@@ -1,0 +1,15 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+  <uses-permission android:name="android.permission.health.READ_SLEEP"/>
+  <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND"/>
+  <uses-permission android:name="android.permission.health.READ_HEART_RATE"/><uses-permission android:name="android.permission.health.READ_RESTING_HEART_RATE"/><uses-permission android:name="android.permission.health.READ_HEART_RATE_VARIABILITY"/><uses-permission android:name="android.permission.health.READ_STEPS"/><uses-permission android:name="android.permission.INTERNET"/><uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><application android:label="Özkan Widgets">
+    <activity android:name=".sleep.SleepActivity" android:exported="false" android:theme="@android:style/Theme.DeviceDefault.NoActionBar" android:launchMode="singleTask" android:taskAffinity="" android:excludeFromRecents="true"/>
+    <activity-alias android:name=".sleep.HealthPermissionUsage" android:targetActivity=".sleep.SleepActivity" android:exported="true" android:permission="android.permission.START_VIEW_PERMISSION_USAGE"><intent-filter><action android:name="android.intent.action.VIEW_PERMISSION_USAGE"/><category android:name="android.intent.category.HEALTH_PERMISSIONS"/></intent-filter></activity-alias>
+    <service android:name=".sleep.SleepSyncJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE"/>
+    <receiver android:name=".sleep.SleepWidgetProvider" android:exported="false" android:label="@string/sleep_widget_label"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/sleep_widget_info"/></receiver>
+  <activity android:name=".why.WhyActivity" android:theme="@android:style/Theme.DeviceDefault.NoActionBar" android:exported="true"/>
+<activity android:name=".why.WhyTap" android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:excludeFromRecents="true" android:noHistory="true" android:taskAffinity=""/>
+<activity android:name=".why.Host" android:theme="@android:style/Theme.DeviceDefault.NoActionBar" android:exported="true"/>
+<receiver android:name=".why.WhyWidgetProvider" android:exported="false"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/why_widget_info"/></receiver>
+<service android:name=".why.WhySyncJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE"/></application>
+</manifest>

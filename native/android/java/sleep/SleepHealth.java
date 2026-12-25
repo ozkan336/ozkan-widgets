@@ -95,6 +95,11 @@ final class SleepHealth {
      * o yoksa en uzun olan sayılır; iki uygulamanın süresi asla toplanmaz.
      */
     static Map<Long, SleepStore.Night> nightsOf(List<Session> sessions, ZoneId zone) {
+        return nightsOf(sessions, zone, null);
+    }
+
+    /** fitbitDays: verisi Fitbit'ten gelen günler buraya da yazılır ("Yorgun musun?" sadece onları kullanır). */
+    static Map<Long, SleepStore.Night> nightsOf(List<Session> sessions, ZoneId zone, java.util.Set<Long> fitbitDays) {
         Map<Long, Map<String, List<Session>>> days = new TreeMap<>();
         for (Session s : sessions) {
             ZonedDateTime end = s.end.atZone(zone);
@@ -126,6 +131,7 @@ final class SleepHealth {
                 bestFitbit = fitbit;
             }
             if (best != null) out.put(day.getKey(), best);
+            if (best != null && bestFitbit && fitbitDays != null) fitbitDays.add(day.getKey());
         }
         return out;
     }
@@ -150,7 +156,9 @@ final class SleepHealth {
                     try {
                         List<Session> sessions = new ArrayList<>();
                         for (SleepSessionRecord r : response.getRecords()) sessions.add(session(r));
-                        Map<Long, SleepStore.Night> nights = nightsOf(sessions, zone);
+                        TreeSet<Long> fitbitDays = new TreeSet<>();
+                        Map<Long, SleepStore.Night> nights = nightsOf(sessions, zone, fitbitDays);
+                        SleepStore.fitbitDays(c, fitbitDays);
                         TreeSet<String> sources = new TreeSet<>();
                         for (Session s : sessions) sources.add(s.source.contains("fitbit") ? "Google Health" : s.source);
                         SleepStore.trace(c, sessions.size(), String.join(", ", sources), "");

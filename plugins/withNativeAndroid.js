@@ -7,7 +7,8 @@
 //   egg.EggWidgetProvider : yumurta widget'ı (Android'in kendi widget sistemi, canlı geri sayım)
 //   sleep.SleepWidgetProvider : uyku borcu widget'ı; sleep.SleepActivity izin ve ayar ekranı;
 //   sleep.SleepSyncJob : Health Connect'e arada bir bakan iş
-//   energy.EnergyWidgetProvider / EnergyActivity / EnergySyncJob : enerji tahmini, aynı düzen
+//   why.WhyWidgetProvider / WhyActivity / WhySyncJob : "Yorgun musun?", aynı düzen
+//   why.WhyTap : görünmez aracı ekran, ışığı bir kez ölçer ve "Claude'a sor"u açar (exported=false)
 const fs = require('fs');
 const path = require('path');
 const { withAndroidManifest, withDangerousMod, AndroidConfig } = require('expo/config-plugins');
@@ -105,28 +106,41 @@ function withComponents(config) {
       });
     }
 
-    if (!app.receiver.some((r) => r.$['android:name'] === '.energy.EnergyWidgetProvider')) {
+    if (!app.receiver.some((r) => r.$['android:name'] === '.why.WhyWidgetProvider')) {
       app.receiver.push({
         $: {
-          'android:name': '.energy.EnergyWidgetProvider',
+          'android:name': '.why.WhyWidgetProvider',
           'android:exported': 'false',
-          'android:label': '@string/energy_widget_label',
+          'android:label': '@string/why_widget_label',
         },
         'intent-filter': [{ action: [{ $: { 'android:name': 'android.appwidget.action.APPWIDGET_UPDATE' } }] }],
-        'meta-data': [{ $: { 'android:name': 'android.appwidget.provider', 'android:resource': '@xml/energy_widget_info' } }],
+        'meta-data': [{ $: { 'android:name': 'android.appwidget.provider', 'android:resource': '@xml/why_widget_info' } }],
       });
     }
 
-    if (!app.activity.some((a) => a.$['android:name'] === '.energy.EnergyActivity')) {
+    if (!app.activity.some((a) => a.$['android:name'] === '.why.WhyActivity')) {
       app.activity.push({
         $: {
-          'android:name': '.energy.EnergyActivity',
+          'android:name': '.why.WhyActivity',
           'android:exported': 'false',
-          'android:label': '@string/energy_widget_label',
+          'android:label': '@string/why_widget_label',
           'android:theme': '@android:style/Theme.DeviceDefault.NoActionBar',
           'android:launchMode': 'singleTask',
           'android:taskAffinity': '',
           'android:excludeFromRecents': 'true',
+        },
+      });
+    }
+
+    if (!app.activity.some((a) => a.$['android:name'] === '.why.WhyTap')) {
+      app.activity.push({
+        $: {
+          'android:name': '.why.WhyTap',
+          'android:exported': 'false',
+          'android:theme': '@android:style/Theme.Translucent.NoTitleBar',
+          'android:excludeFromRecents': 'true',
+          'android:noHistory': 'true',
+          'android:taskAffinity': '',
         },
       });
     }
@@ -161,10 +175,10 @@ function withComponents(config) {
         },
       });
     }
-    if (!app.service.some((x) => x.$['android:name'] === '.energy.EnergySyncJob')) {
+    if (!app.service.some((x) => x.$['android:name'] === '.why.WhySyncJob')) {
       app.service.push({
         $: {
-          'android:name': '.energy.EnergySyncJob',
+          'android:name': '.why.WhySyncJob',
           'android:exported': 'false',
           'android:permission': 'android.permission.BIND_JOB_SERVICE',
         },

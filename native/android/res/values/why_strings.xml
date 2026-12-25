@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="why_widget_label">Yorgun musun?</string>
+    <string name="why_widget_desc">İki kartla neden yorgun olduğunu arar, tek bir öneri verir</string>
+</resources>
