@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.ozkan.widgets.why.RenderTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-25T12:05:05.701Z" hostname="runnervmee2he" time="12.591">
+  <properties/>
+  <testcase name="sheets" classname="com.ozkan.widgets.why.RenderTest" time="12.381"/>
+  <testcase name="flow" classname="com.ozkan.widgets.why.RenderTest" time="0.144"/>
+  <testcase name="store" classname="com.ozkan.widgets.why.RenderTest" time="0.064"/>
+  <system-out><![CDATA[SORUN 1-basla 160x125 why_ask_low: why_left "Yorgunum" kucuk yazi 10.0
+SORUN 2-yemek 160x125 why_ask_low: why_right "Karnım aç" genislik 63.0 > 96
+SORUN 3-ortam 160x125 why_ask_low: why_right "Loş, karanlık" genislik 79.0 > 96
+SORUN 3-ortam 160x280 why_ask_tall: why_question "Bulunduğun yer nasıl?" genislik 250.0 > 264
+SORUN 4-sonra 160x125 why_ask_low: why_question "Aklındakini yaz. Yapılacak bir işse ne zaman yapacağını da yaz." yukseklik 75 > 69
+SORUN 4-sonra 160x125 why_ask_low: why_right "Değişmedi" kucuk yazi 10.0
+SORUN 4-sonra 179x125 why_ask_low: why_question "Aklındakini yaz. Yapılacak bir işse ne zaman yapacağını da yaz." yukseklik 75 > 69
+SORUN 4-sonra 160x160 why_ask_small: why_question "Aklındakini yaz. Yapılacak bir işse ne zaman yapacağını da yaz." yukseklik 75 > 62
+SORUN 6-uzun 160x125 why_say_low: why_title "Soğuktan sıcağa girmek ya da havasız ya da sıcak ortam" kucuk yazi 10.0
+SORUN 6-uzun 160x160 why_say_small: why_title "Soğuktan sıcağa girmek ya da havasız ya da sıcak ortam" kucuk yazi 10.0
+SORUN 6-uzun 160x160 why_say_small: why_reason "Soğuktan gelmiş olabilirsin, dışarısı -13 derece hissediliyor. Isınınca gevşersin." genislik 249.0 > 272
+SORUN 6-uzun 160x160 why_say_small: why_reason "Soğuktan gelmiş olabilirsin, dışarısı -13 derece hissediliyor. Isınınca gevşersin." yukseklik 72 > 50
+SORUN 6-uzun 160x160 why_say_small: why_reason "Soğuktan gelmiş olabilirsin, dışarısı -13 derece hissediliyor. Isınınca gevşersin." kucuk yazi 10.0
+SORUN 6-uzun 160x160 why_say_small: why_act "Aklındakini yaz. Yapılacak bir işse ne zaman yapacağını da yaz." yukseklik 72 > 65
+SORUN 6-uzun 160x160 why_say_small: why_act "Aklındakini yaz. Yapılacak bir işse ne zaman yapacağını da yaz." kucuk yazi 10.0
+SORUN 6-uzun 179x184 why_say_small: why_reason "Soğuktan gelmiş olabilirsin, dışarısı -13 derece hissediliyor. Isınınca gevşersin." yukseklik 72 > 64
+SORUN 6-uzun 179x184 why_say_small: why_reason "Soğuktan gelmiş olabilirsin, dışarısı -13 derece hissediliyor. Isınınca gevşersin." kucuk yazi 10.0
+SORUN 6-uzun 200x180 why_say_small: why_reason "Soğuktan gelmiş olabilirsin, dışarısı -13 derece hissediliyor. Isınınca gevşersin." kucuk yazi 10.0
+SORUN 6-uzun 160x280 why_say_tall: why_reason "Soğuktan gelmiş olabilirsin, dışarısı -13 derece hissediliyor. Isınınca gevşersin." yukseklik 96 > 86
+SORUN 6-uzun 160x280 why_say_tall: why_reason "Soğuktan gelmiş olabilirsin, dışarısı -13 derece hissediliyor. Isınınca gevşersin." kucuk yazi 10.0
+SORUN 6-uzun 160x280 why_say_tall: why_note "Dinlenik nabzın 12 yüksek, HRV'n düşük. Sebebini çıkaramam, bugün hafif geçir." kucuk yazi 10.0
+SORUN 6-uzun 179x419 why_say_tall: why_title "Soğuktan sıcağa girmek ya da havasız ya da sıcak ortam" genislik 247.0 > 302
+SORUN 6-uzun 250x280 why_say_large: why_note "Dinlenik nabzın 12 yüksek, HRV'n düşük. Sebebini çıkaramam, bugün hafif geçir." genislik 421.39453 > 420
+SORUN 7-doktor 160x125 why_say_low: why_act "Haftalardır böyle ve öneriler tutmuyor. Bu artık widget işi değil, bir doktora görün." kucuk yazi 10.5
+SORUN 7-doktor 179x125 why_say_low: why_act "Haftalardır böyle ve öneriler tutmuyor. Bu artık widget işi değil, bir doktora görün." genislik 313.42578 > 310
+SORUN 7-doktor 160x160 why_say_small: why_act "Haftalardır böyle ve öneriler tutmuyor. Bu artık widget işi değil, bir doktora görün." yukseklik 72 > 65
+SORUN 7-doktor 160x160 why_say_small: why_act "Haftalardır böyle ve öneriler tutmuyor. Bu artık widget işi değil, bir doktora görün." kucuk yazi 10.0
+SORUN 7-doktor 179x204 why_say_small: why_act "Haftalardır böyle ve öneriler tutmuyor. Bu artık widget işi değil, bir doktora görün." genislik 313.42578 > 310
+SORUN 7-doktor 160x280 why_say_tall: why_act "Haftalardır böyle ve öneriler tutmuyor. Bu artık widget işi değil, bir doktora görün." genislik 251.36328 > 264
+SORUN 7-doktor 250x280 why_say_large: why_act "Haftalardır böyle ve öneriler tutmuyor. Bu artık widget işi değil, bir doktora görün." genislik 426.21875 > 420
+SORUN 8-iyi 160x125 why_say_low: why_act ""Ağır ya da tatlı yedim" dedin ama iyisin. Yorgunken bunu hatırlayacağım." kucuk yazi 10.5
+SORUN 8-iyi 160x160 why_say_small: why_act ""Ağır ya da tatlı yedim" dedin ama iyisin. Yorgunken bunu hatırlayacağım." yukseklik 72 > 65
+SORUN 8-iyi 160x160 why_say_small: why_act ""Ağır ya da tatlı yedim" dedin ama iyisin. Yorgunken bunu hatırlayacağım." kucuk yazi 10.0
+SORUN 8-iyi 179x184 why_say_small: why_reason "İnsanlarla olmak iyi gelmiş. Dün 7 sa 50 dk uyudun." genislik 314.0 > 310
+SORUN 8-iyi 179x204 why_say_small: why_reason "İnsanlarla olmak iyi gelmiş. Dün 7 sa 50 dk uyudun." genislik 314.0 > 310
+SORUN 9-yemek-gece-buyuk 160x125 why_ask_low: why_right "Karnım aç" genislik 79.0 > 96
+SORUN 9-yemek-gece-buyuk 179x125 why_ask_low: why_right "Karnım aç" genislik 117.0 > 115
+SORUN 9-yemek-gece-buyuk 160x160 why_ask_small: why_question "Yemekte hangisi var?" yukseklik 68 > 62
+SORUN 9-yemek-gece-buyuk 160x160 why_ask_small: why_left "Ağır ya da tatlı yedim" yukseklik 60 > 49
+SORUN 9-kisa-gece-buyuk 160x125 why_say_low: why_claude "Claude'a sor" yukseklik 60 > 52
+SORUN 9-kisa-gece-buyuk 160x160 why_say_small: why_reason "Son 2-3 saatte sadece 120 adım attın." yukseklik 60 > 50
+SORUN 9-kisa-gece-buyuk 179x204 why_say_small: why_reason "Son 2-3 saatte sadece 120 adım attın." genislik 312.0 > 310
+SORUN 9-kisa-gece-buyuk 160x280 why_say_tall: why_note "Bir de günün çukur saatlerindesin, hafif bir iş seç." yukseklik 90 > 87
+SORUN 9-kisa-gece-buyuk 179x419 why_say_tall: why_note "Bir de günün çukur saatlerindesin, hafif bir iş seç." genislik 307.0 > 302
+SORUN 9-uzun-buyuk 160x125 why_say_low: why_title "Soğuktan sıcağa girmek ya da havasız ya da sıcak ortam" yukseklik 81 > 67
+SORUN 9-uzun-buyuk 160x125 why_say_low: why_claude "Claude'a sor" yukseklik 54 > 52
+SORUN 9-uzun-buyuk 160x160 why_say_small: why_title "Soğuktan sıcağa girmek ya da havasız ya da sıcak ortam" yukseklik 81 > 49
+SORUN 9-uzun-buyuk 160x160 why_say_small: why_reason "Soğuktan gelmiş olabilirsin, dışarısı -13 derece hissediliyor. Isınınca gevşersin." yukseklik 108 > 50
+SORUN 9-uzun-buyuk 160x160 why_say_small: why_act "Aklındakini yaz. Yapılacak bir işse ne zaman yapacağını da yaz." yukseklik 81 > 65
+SORUN 9-uzun-buyuk 179x184 why_say_small: why_reason "Soğuktan gelmiş olabilirsin, dışarısı -13 derece hissediliyor. Isınınca gevşersin." yukseklik 108 > 64
+SORUN 9-uzun-buyuk 179x204 why_say_small: why_reason "Soğuktan gelmiş olabilirsin, dışarısı -13 derece hissediliyor. Isınınca gevşersin." yukseklik 108 > 77
+SORUN 9-uzun-buyuk 200x180 why_say_small: why_reason "Soğuktan gelmiş olabilirsin, dışarısı -13 derece hissediliyor. Isınınca gevşersin." yukseklik 81 > 62
+SORUN 9-uzun-buyuk 250x160 why_say_wide: why_title "Soğuktan sıcağa girmek ya da havasız ya da sıcak ortam" yukseklik 54 > 50
+SORUN 9-uzun-buyuk 250x160 why_say_wide: why_reason "Soğuktan gelmiş olabilirsin, dışarısı -13 derece hissediliyor. Isınınca gevşersin." yukseklik 54 > 50
+SORUN 9-uzun-buyuk 160x280 why_say_tall: why_reason "Soğuktan gelmiş olabilirsin, dışarısı -13 derece hissediliyor. Isınınca gevşersin." yukseklik 108 > 86
+SORUN 9-uzun-buyuk 160x280 why_say_tall: why_note "Dinlenik nabzın 12 yüksek, HRV'n düşük. Sebebini çıkaramam, bugün hafif geçir." yukseklik 108 > 87
+SORUN 9-uzun-buyuk 179x419 why_say_tall: why_title "Soğuktan sıcağa girmek ya da havasız ya da sıcak ortam" genislik 247.0 > 302
+SORUN 9-uzun-buyuk 179x419 why_say_tall: why_reason "Soğuktan gelmiş olabilirsin, dışarısı -13 derece hissediliyor. Isınınca gevşersin." genislik 238.0 > 302
+SORUN 9-uzun-buyuk 250x280 why_say_large: why_note "Dinlenik nabzın 12 yüksek, HRV'n düşük. Sebebini çıkaramam, bugün hafif geçir." genislik 421.39453 > 420
+SORUN SAYISI 59
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

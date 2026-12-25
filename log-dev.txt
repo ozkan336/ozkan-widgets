@@ -1,0 +1,217 @@
+restarting adbd as root
+Fri Dec 25 15:07:05 +03 2026
+Performing Streamed Install
+Success
+Performing Streamed Install
+Success
+Performing Streamed Install
+Success
+Starting: Intent { cmp=com.test.fitbit/com.ozkan.sleepwriter.Main }
+Status: ok
+LaunchState: COLD
+Activity: com.test.fitbit/com.ozkan.sleepwriter.Main
+TotalTime: 2536
+WaitTime: 2587
+Complete
+Starting: Intent { cmp=com.test.healthsync/com.ozkan.sleepwriter.Main }
+Status: ok
+LaunchState: COLD
+Activity: com.test.healthsync/com.ozkan.sleepwriter.Main
+TotalTime: 1558
+WaitTime: 1577
+Complete
+12-25 15:07:13.504  3083  3083 I SLEEPTEST: com.test.fitbit yazildi 733
+12-25 15:07:27.377  3796  3796 I SLEEPTEST: com.test.healthsync yazildi 733
+== eski enerji verisi
+== izin
+Starting: Intent { cmp=com.ozkan.widgets/.why.WhyActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity
+TotalTime: 2027
+WaitTime: 2061
+Complete
+why_widget.xml
+Starting: Intent { cmp=com.ozkan.widgets/.why.WhyActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.ozkan.widgets/.why.WhyActivity
+TotalTime: 1466
+WaitTime: 1477
+Complete
+Starting: Intent { cmp=com.ozkan.widgets/.why.Host }
+Status: ok
+LaunchState: WARM
+Activity: com.ozkan.widgets/.why.Host
+TotalTime: 491
+WaitTime: 499
+Complete
+12-25 15:08:11.779  4292  4292 I HOSTTEST: bagla true
+12-25 15:08:11.917  4292  4292 I HOSTTEST: bagla true
+12-25 15:08:11.926  4292  4292 I HOSTTEST: bagla true
+OK
+== yorgunum
+dokun: Yorgunum
+text="1. kart" text="Hangisi daha olası?" text="Yediğim, içtiğim" text="Bulunduğum yer" text="Geri" text="İkisi de değil" 
+    <string name="step">{"p":"q","at":1798200499734,"a":{},"o":[],"l":37,"q":"suphe","n":0,"sh":-1,"t":0,"s":{"l":"","t":"","w":"","a":"","n":"","k":""}}</string>
+dokun: İkisi de değil
+text="2. kart" text="Kafanda hangisi var?" text="Bir şeye takıldım" text="Canım sıkılıyor" text="Geri" text="İkisi de değil" 
+dokun: İkisi de değil
+text="3. kart" text="Son bir saatte?" text="Ekranda oyalandım" text="Bir işe odaklandım" text="Geri" text="İkisi de değil" 
+dokun: İkisi de değil
+text="4. kart" text="Hangisi daha yakın?" text="Uykum var" text="Kafam dolu" text="Geri" text="İkisi de değil" 
+dokun: İkisi de değil
+text="5. kart" text="Son iki saatte?" text="Hep oturdum" text="Bedenimi yordum" text="Geri" text="İkisi de değil" 
+dokun: İkisi de değil
+text="Net değil, en yakını" text="Kısa uyku ya da loş ortam" text="Uykun yetmemiş olabilir." text="10-20 dakika kestir, alarm kur." text="Claude'a sor" text="Yeniden" 
+    <string name="step">{"p":"say","at":1798200535609,"a":{"hal":2,"suphe":2,"hareket":2,"ugras":2,"zihin":2},"o":["suphe","zihin","ugras","hal","hareket"],"l":37,"q":"","n":0,"sh":-1,"t":1798200535609,"s":{"l":"Net değil, en yakını","t":"Kısa uyku ya da loş ortam","w":"Uykun yetmemiş olabilir.","a":"10-20 dakika kestir, alarm kur.","n":"Dinlenik nabzın her zamankinden 18 yüksek. Sebebini çıkaramam, bugün hafif geçir
+== yeniden, geri
+dokun: Yeniden
+text="Şu an" text="Yorgun musun?" text="Yorgunum" text="İyiyim" text="Şu an" text="Yorgun musun?" 
+dokun: Yorgunum
+dokun: Geri
+text="Şu an" text="Yorgun musun?" text="Yorgunum" text="İyiyim" text="Şu an" text="Yorgun musun?" 
+== iyiyim
+dokun: İyiyim
+text="İyisin, bir bakalım" text="Son iki saatte?" text="Hep oturdum" text="Bedenimi yordum" text="Geri" text="İkisi de değil" 
+dokun: Hep oturdum
+text="Son kart" text="Bugün ne iyi geldi?" text="Hareket ettim" text="Dışarı çıktım" text="Geri" text="İkisi de değil" 
+dokun: İkisi de değil
+text="Not aldım" text="İyisin" text="Yeniden" text="Not aldım" text="İyisin" text="Yeniden" 
+== claude
+dokun: Yeniden
+dokun: Yorgunum
+BULUNAMADI Uykum var
+dokun: İkisi de değil
+BULUNAMADI Uykum var
+dokun: İkisi de değil
+BULUNAMADI Uykum var
+dokun: İkisi de değil
+dokun: Uykum var
+BULUNAMADI Uykum var
+dokun: İkisi de değil
+text="Şunlardan olabilir" text="Uzun oturmak ya da loş ortam" text="Son 2-3 saatte sadece 146 adım attın." text="Kalk, 5 dakika yürü." text="Claude'a sor" text="Yeniden" text="Şunlardan olabilir" text="Uzun oturmak ya da loş ortam" text="Son 2-3 saatte sadece 146 adım attın." 
+dokun: Claude'a sor
+12-25 15:10:28.426   561  1543 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=https://claude.ai/... flg=0x10000000 cmp=com.android.chrome/com.google.android.apps.chrome.IntentDispatcher} with LAUNCH_MULTIPLE from uid 10209 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+== sonradan sorma
+Fri Dec 25 16:15:41 +03 2026
+text="Bunu denedin mi?" text="Kalk, 5 dakika yürü." text="İyi geldi" text="Değişmedi" text="Denemedim" text="Bunu denedin mi?" 
+dokun: İyi geldi
+text="Şu an" text="Yorgun musun?" text="Yorgunum" text="İyiyim" text="Şu an" text="Yorgun musun?" 
+== is
+Running job [FORCED]
+Starting: Intent { cmp=com.ozkan.widgets/.why.WhyActivity }
+Status: ok
+LaunchState: WARM
+Activity: com.ozkan.widgets/.why.WhyActivity
+TotalTime: 176
+WaitTime: 184
+Complete
+  JOB #u0a209/7402: 181126e com.ozkan.widgets/.why.WhySyncJob
+  #u0a209/7402 from u0a209-> Num Required Constraints: 0, lifecycle=[2059153, (0%), 45259153]
+    JobStatus{181126e #u0a209/7402 com.ozkan.widgets/.why.WhySyncJob u=0 s=10209 TIME=+29m23s383ms:+44m23s383ms PERIODIC PERSISTED satisfied:0x3600000 unsatisfied:0x80000000}: 23659153
+  ##u0a209/7402 from u0a209: Delay=+29m23s380ms, Deadline=+44m23s380ms
+== prefs
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <boolean name="energy_gone" value="true" />
+    <string name="hours">499165:79:73;499166:78:75;499167:74:62;499168:76:107;499169:75:45;499170:78:1342;499171:80:50;499172:79:62;499173:56:0;499174:56:0;499175:56:0;499176:56:0;499177:56:0;499178:56:0;499179:56:0;499180:56:0;499181:56:0;499182:79:103;499183:76:90;499184:80:86;499185:78:528;499186:76:34;499187:78:108;499188:80:69;499189:82:89;499190:75:2133;499191:77:50;499192:78:90;499193:75:20;499194:78:34;499195:77:1195;499196:79:93;499197:56:0;499198:56:0;499199:56:0;499200:56:0;499201:56:0;499202:56:0;499203:56:0;499204:56:0;499205:56:0;499206:79:55;499207:80:80;499208:80:102;499209:77:41;499210:80:2288;499211:79:49;499212:76:65;499213:75:109;499214:78:68;499215:80:2007;499216:79:43;499217:79:75;499218:79:26;499219:77:66;499220:78:1389;499221:56:0;499222:56:0;499223:56:0;499224:56:0;499225:56:0;499226:56:0;499227:56:0;499228:56:0;499229:56:0;499230:80:1313;499231:75:65;499232:78:22;499233:79:34;499234:77:25;499235:80:929;499236:78:51;499237:78:54;499238:77:66;499239:75:51;499240:76:2900;499241:81:107;499242:80:42;499243:81:97;499244:77:73;499245:56:0;499246:56:0;499247:56:0;499248:56:0;499249:56:0;499250:56:0;499251:56:0;499252:56:0;499253:56:0;499254:75:28;499255:81:1594;49
+    <string name="day_hrv">499165:3.526;499166:3.526;499167:3.466;499168:3.332;499169:3.526;499171:3.555;499182:3.466;499183:3.466;499184:3.332;499186:3.434;499187:3.526;499188:3.401;499189:3.401;499191:3.332;499192:3.332;499193:3.332;499194:3.367;499206:3.466;499207:3.434;499208:3.401;499209:3.332;499211:3.497;499212:3.434;499213:3.367;499214:3.401;499216:3.367;499217:3.466;499218:3.332;499219:3.332;499231:3.367;499232:3.555;499233:3.367;499234:3.526;499236:3.367;499237:3.332;499238:3.401;499239:3.526;499241:3.555;499242:3.367;499243:3.434;499254:3.434;499256:3.332;499257:3.434;499258:3.367;499259:3.332;499260:3.555;499261:3.401;499262:3.367;499263:3.434;499264:3.466;499266:3.466;499267:3.332;499278:3.434;499279:3.526;499281:3.367;499282:3.332;499283:3.332;499284:3.555;499286:3.526;499287:3.526;499288:3.401;499289:3.367;499291:3.367;499302:3.555;499303:3.401;499304:3.555;499306:3.401;499307:3.401;499308:3.466;499309:3.466;499311:3.497;499312:3.526;499313:3.555;499314:3.497;499315:3.555;499326:3.434;499327:3.497;499328:3.332;499329:3.555;499330:3.401;499331:3.466;499332:3.332;499333:3.497;499334:3.367;499336:3.497;499337:3.332;499338:3.401;499339:3.466;499351:3.401;499352:3.497;499
+    <string name="screen">29970008:1;29970075:1;</string>
+    <long name="probe_at" value="1798200472824" />
+    <string name="source">com.test.healthsync</string>
+    <int name="pair" value="1" />
+    <string name="probe">com.test.fitbit|92|24|900|900&#10;com.test.healthsync|92|24|900|900&#10;    </string>
+    <string name="rhr_h">20788:58;20789:58;20790:60;20791:60;20792:59;20793:59;20794:60;20795:59;20796:59;20797:59;20798:58;20799:59;20800:58;20801:58;20802:58;20803:60;20804:59;20805:59;20806:59;20807:60;20808:60;20809:60;20810:60;20811:58;20812:77;</string>
+    <string name="rhr_f">20788:48;20789:48;20790:50;20791:50;20792:49;20793:49;20794:50;20795:49;20796:49;20797:49;20798:48;20799:49;20800:48;20801:48;20802:48;20803:50;20804:49;20805:49;20806:49;20807:50;20808:50;20809:50;20810:50;20811:48;20812:50;</string>
+    <string name="weather">499440:7.600:997.400:0;499441:7.400:997:0;499442:7.600:997.500:0;499443:7.200:998.100:0;499444:6.800:998.600:0;499445:6.800:998.800:0;499446:7.400:999:4;499447:9:999.400:36;499448:10.300:999.900:62;499449:11.400:999.900:93;499450:11.900:999.600:108;499451:12:999.200:95;499452:12.700:999.500:119;499453:13:999.300:115;499454:13:999.600:67;499455:11.500:999.800:9;499456:9.900:999.700:0;499457:9:999.300:0;499458:8.300:998.800:0;499459:8:998.800:0;499460:8:998.800:0;499461:8:998.200:0;499462:8.200:998.100:0;499463:7.800:998.200:0;499464:7.100:997.900:0;499465:6.500:997.500:0;499466:5.800:997.100:0;499467:5.900:997.100:0;499468:5.900:996.800:0;499469:5.700:996.500:0;499470:5.600:996.500:4;499471:6.400:996.900:57;499472:8.300:996.900:119;499473:8.900:996.800:130;499474:10:996.600:159;499475:10.400:996.200:160;499476:10.200:995.400:141;499477:8.900:994.800:115;499478:7.800:994.500:61;499479:6.600:994.600:8;499480:5.900:994.300:0;499481:5.200:993.900:0;499482:4.700:993.200:0;499483:4.200:992.900:0;499484:4.100:992.500:0;499485:3.700:991.700:0;499486:3.700:991:0;499487:3.500:991:0;499488:3.200:990.500:0;499489:3.400:990.500:0;499490:4.200:991.400:0;499491:4.400:990
+    <long name="read_at" value="1798204567239" />
+    <long name="weather_at" value="1798204543269" />
+    <string name="hrv_h">20788:3.577;20789:3.562;20790:3.558;20791:3.501;20792:3.512;20793:3.540;20794:3.560;20795:3.561;20796:3.549;20797:3.563;20798:3.510;20799:3.476;20800:3.562;20801:3.510;20802:3.555;20803:3.538;20804:3.508;20805:3.533;20806:3.552;20807:3.518;20808:3.506;20809:3.551;20810:3.528;20811:3.585;20812:3.546;</string>
+    <string name="step">{"p":"","at":0,"a":{},"o":[],"l":-1,"q":"","n":0,"sh":-1,"t":0,"s":{"l":"","t":"","w":"","a":"","n":"","k":""}}</string>
+    <string name="hrv_f">20788:4.187;20789:4.179;20790:4.176;20791:4.146;20792:4.152;20793:4.166;20794:4.178;20795:4.178;20796:4.171;20797:4.179;20798:4.151;20799:4.145;20800:4.191;20801:4.147;20802:4.192;20803:4.184;20804:4.163;20805:4.171;20806:4.176;20807:4.168;20808:4.158;20809:4.178;20810:4.161;20811:4.202;20812:4.177;</string>
+    <string name="logs">[{"t":1798200535609,"y":1,"a":{"hal":2,"suphe":2,"hareket":2,"ugras":2,"zihin":2},"c":"uykusuz","c2":"isik","k":"uykusuz\/a","d":"","r":0,"g":""},{"t":1798200576145,"y":0,"a":{"hareket":0},"c":"","c2":"","k":"","d":"","r":0,"g":"0:2"},{"t":1798200621199,"y":1,"a":{"hal":0,"suphe":2,"ugras":2,"zihin":2,"uyku":2},"c":"oturma","c2":"isik","k":"oturma\/a","d":"","r":1,"g":""}]</string>
+</map>
+    <string name="fitbit_days">;20799;20800;20801;20802;20803;20804;20805;20806;20807;20808;20809;20810;20811;20812;</string>
+    <string name="nights">20799:360:410:20;20800:455:505:20;20801:410:460:20;20802:480:530:20;20803:395:445:20;20804:430:480:20;20805:540:590:20;20806:465:515:20;20807:350:400:20;20808:418:468:20;20809:500:550:20;20810:372:422:20;20811:445:495:20;20812:400:450:20;</string>
+== hatalar
+12-25 15:06:49.574   939   939 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-25 15:06:49.578   908   949 V WindowManagerShell: Adding external interface from BubbleController with key extra_shell_bubbles
+12-25 15:06:49.578   908   949 V WindowManagerShell: Adding dump callback for BubbleController
+12-25 15:06:49.578   908   949 V WindowManagerShell: 	BubbleController init took 12ms
+12-25 15:06:49.578   908   949 V WindowManagerShell: Adding dump callback for SplitScreenController
+12-25 15:06:49.578   908   949 V WindowManagerShell: Adding command class splitscreen for SplitScreenController
+12-25 15:06:49.578   908   949 V WindowManagerShell: Adding external interface from SplitScreenController with key extra_shell_split_screen
+12-25 15:06:49.579   494   538 I Codec2InfoBuilder: adding type 'audio/3gpp'
+12-25 15:06:49.579   494   538 I Codec2InfoBuilder: adding type 'audio/3gpp'
+--
+12-25 15:08:10.173  4448  4448 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-25 15:08:10.192  1434  1656 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-25 15:08:10.215  3345  3467 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798200456319
+12-25 15:08:10.216  3345  3468 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798200456318
+12-25 15:08:10.225  3345  4008 D dasx    : Starting download: https://www.gstatic.com/messages/effects/screen_effect_suggestions/Screen_Effects_Winter_android.far_1741221527170
+12-25 15:08:10.225  3345  4008 V dasx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/effects/screen_effect_suggestions/Screen_Effects_Winter_android.far_1741221527170)
+12-25 15:08:10.226  3345  3468 D dasx    : Starting download: https://www.gstatic.com/messages/effects/screen_effect_suggestions/Screen_Effects_Fireworks_android.far_1741045114249
+12-25 15:08:10.226  3345  3468 V dasx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/effects/screen_effect_suggestions/Screen_Effects_Fireworks_android.far_1741045114249)
+12-25 15:08:10.233  3643  3699 I BugleRcsEngine: Connected state: [1], networkType: [WIFI] [CONTEXT thread_id=59 ]
+--
+12-25 15:08:10.399  4448  4448 I AndroidRuntime: Using default boot image
+12-25 15:08:10.399  4448  4448 I AndroidRuntime: Leaving lock profiling enabled
+12-25 15:08:10.436  3345  3467 D dasx    : Starting download: https://www.gstatic.com/messages/effects/screen_effect_suggestions/Screen_Effects_Thanksgiving_android.far_1730233018137
+12-25 15:08:10.436  3345  3467 V dasx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/effects/screen_effect_suggestions/Screen_Effects_Thanksgiving_android.far_1730233018137)
+12-25 15:08:10.438  3345  3468 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798200456325
+12-25 15:08:10.455  3643  3735 I BugleRcsEngine: No RCS Configuration was found in Bugle for simID: redacted-pii:sim_id[chars:20,last3:897] [CONTEXT log_prefix="ProvisioningEngineDataRetriever" thread_id=67 ]
+12-25 15:08:10.461  1558  1558 I A       : (REDACTED) Created gRPC endpoint for service %s
+12-25 15:08:10.500  4448  4448 I app_process: Core platform API reporting enabled, enforcing=false
+12-25 15:08:10.500  4448  4448 I app_process: Using CollectorTypeCMC GC.
+12-25 15:08:10.506   561   594 W IPCThreadState: Sending oneway calls to frozen process.
+--
+12-25 15:08:10.831  4448  4448 D AndroidRuntime: Calling main entry com.android.commands.appwidget.AppWidget
+12-25 15:08:10.832   561  1552 I AppWidgetServiceImpl: setBindAppWidgetPermission() 0
+12-25 15:08:10.833  3345  4008 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798200456282
+12-25 15:08:10.834  4448  4448 D AndroidRuntime: Shutting down VM
+12-25 15:08:10.839  3345  3468 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798200456289
+12-25 15:08:10.844  3345  3467 D dasx    : Starting download: https://www.gstatic.com/messages/effects/screen_effect_suggestions/thumbs_down_effect.binarypb_1711577764760
+12-25 15:08:10.844  3345  3467 V dasx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/effects/screen_effect_suggestions/thumbs_down_effect.binarypb_1711577764760)
+12-25 15:08:10.844  3345  4008 D dasx    : Starting download: https://www.gstatic.com/messages/effects/screen_effect_suggestions/winter_effect.binarypb_1711577828662
+12-25 15:08:10.844  3345  4008 V dasx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/effects/screen_effect_suggestions/winter_effect.binarypb_1711577828662)
+12-25 15:08:10.855  3345  4008 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798200456301
+12-25 15:08:10.858  3345  3467 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798200456285
+12-25 15:08:10.860  3345  3468 D dasx    : Starting download: https://www.gstatic.com/messages/effects/screen_effect_suggestions/diwali_effect.binarypb_1727368166782
+--
+12-25 15:08:17.716  4522  4522 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-25 15:08:17.719  4522  4522 I AndroidRuntime: Using default boot image
+12-25 15:08:17.719  4522  4522 I AndroidRuntime: Leaving lock profiling enabled
+12-25 15:08:17.720  4522  4522 I app_process: Core platform API reporting enabled, enforcing=false
+12-25 15:08:17.720  4522  4522 I app_process: Using CollectorTypeCMC GC.
+12-25 15:08:17.765  4522  4522 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-25 15:08:17.771  4522  4522 D nativeloader: Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-25 15:08:17.771  4522  4522 D app_process: u_setTimeZoneFilesDirectory("/apex/com.android.tzdata/etc/tz/versioned/8/icu") succeeded. 
+12-25 15:08:17.771  4522  4522 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt75l.dat
+12-25 15:08:17.772  4522  4522 D nativeloader: Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-25 15:08:17.773  4522  4522 D nativeloader: Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+--
+12-25 15:08:17.792  4522  4522 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 15:08:17.794  4522  4522 D UiAutomationConnection: Created on user UserHandle{0}
+12-25 15:08:17.794  4522  4522 I UiAutomation: Initialized for user 0 on display 0
+12-25 15:08:17.794  4522  4522 W UiAutomation: Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-25 15:08:17.795   561  1543 D AccessibilityManagerService: changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-25 15:08:17.795   561  1543 I UiAutomationManager: Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation, flags=0x0) when called by user 0
+12-25 15:08:17.797   561  1543 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-25 15:08:17.798  1434  2521 I AiAiEcho: Settings changed for uri: content://settings/secure/accessibility_enabled
+12-25 15:08:17.798  1434  1656 I AiAiEcho: Predicting[0]:  [CONTEXT sampling_count=5 ]
+--
+12-25 15:08:18.833  4522  4522 D AndroidRuntime: Shutting down VM
+12-25 15:08:18.834   561   561 W IPCThreadState: Sending oneway calls to frozen process.
+12-25 15:08:18.834   561   561 W IPCThreadState: Sending oneway calls to frozen process.
+12-25 15:08:18.834   561   561 W IPCThreadState: Sending oneway calls to frozen process.
+12-25 15:08:18.834   561   561 W IPCThreadState: Sending oneway calls to frozen process.
+12-25 15:08:18.834   561   561 W IPCThreadState: Sending oneway calls to frozen process.
+12-25 15:08:18.834   561   561 W IPCThreadState: Sending oneway calls to frozen process.
+12-25 15:08:18.834   561   561 W IPCThreadState: Sending oneway calls to frozen process.
+12-25 15:08:18.834   561   561 W IPCThreadState: Sending oneway calls to frozen process.
+--
+12-25 15:08:22.962  4552  4552 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-25 15:08:22.965  4552  4552 I AndroidRuntime: Using default boot image
+12-25 15:08:22.965  4552  4552 I AndroidRuntime: Leaving lock profiling enabled
+12-25 15:08:22.966  4552  4552 I app_process: Core platform API reporting enabled, enforcing=false
