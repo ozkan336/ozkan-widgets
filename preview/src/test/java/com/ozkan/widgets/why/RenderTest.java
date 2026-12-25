@@ -22,8 +22,7 @@ import org.robolectric.annotation.*;
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class RenderTest {
     static final long T = LocalDate.of(2026, 12, 23).toEpochDay();
-    static final int[][] CELLS = {{130, 60}, {179, 90}, {250, 60}, {374, 90}, {130, 110}, {179, 125}, {130, 160}, {179, 204}, {200, 180},
-        {250, 100}, {374, 130}, {250, 160}, {340, 185}, {346, 181}, {374, 204}, {130, 280}, {179, 419}, {250, 280}, {374, 419}, {412, 560}};
+    static final int[][] CELLS = {{160, 125}, {179, 125}, {160, 160}, {179, 184}, {179, 204}, {200, 180}, {250, 125}, {374, 130}, {250, 160}, {340, 185}, {346, 181}, {374, 184}, {374, 204}, {160, 280}, {179, 419}, {250, 280}, {374, 300}, {374, 419}, {412, 560}};
 
     static WhyFlow.View cards(String label, String q, String a, String b, String none, boolean back) {
         WhyFlow.View v = new WhyFlow.View(); v.cards = true; v.label = label; v.question = q; v.left = a; v.right = b; v.none = none; v.back = back; v.token = "t"; v.start = none.isEmpty(); return v;

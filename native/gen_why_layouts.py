@@ -57,7 +57,7 @@ def note(**kw):
 
 
 def buttons(h="36dp"):
-    one = lambda i, t, w, **kw: para(i, 14, "sleep_ink", w="0dp", h="match_parent", weight=w, lines=1, medium=True, gravity="center", value=t, background="@drawable/why_card", paddingStart="6dp", paddingEnd="6dp", **kw)
+    one = lambda i, t, w, **kw: para(i, 14, "sleep_ink", w="0dp", h="match_parent", weight=w, lines=1, medium=True, gravity="center", value=t, background="@drawable/why_card", paddingStart="4dp", paddingEnd="4dp", **kw)
     return box("horizontal", [one("why_claude", "Claude'a sor", "6", layout_marginEnd="6dp"), one("why_again", "Yeniden", "5")], h=h)
 
 
@@ -70,7 +70,7 @@ LAYOUTS = {
     "why_say_small": root("vertical", [label("16dp"), title(18, 2, weight="7"), reason(13, 3, weight="7"), act(15, 4, weight="9"), gap(h="6dp"), buttons("32dp")], 12, 12),
     # 4x2
     "why_ask_wide": root("vertical", [label(), question(24, 2, weight="6"), gap(h="6dp"), cards(max_sp=18, h="0dp", weight="9"), foot("32dp")], 16, 12),
-    "why_say_wide": root("vertical", [label(), title(21, 2, weight="6"), reason(14, 2, weight="5"), act(16, 3, weight="7"), gap(h="6dp"), buttons("34dp")], 16, 12),
+    "why_say_wide": root("vertical", [label("16dp"), title(21, 2, weight="6"), reason(14, 2, weight="6"), act(16, 3, weight="7"), gap(h="6dp"), buttons("34dp")], 16, 12),
     # 2x3 ve uzunu
     "why_ask_tall": root("vertical", [label("20dp"), question(26, 3, weight="7"), gap(h="8dp"), cards(True, 19, 3, h="0dp", weight="13"), foot("40dp")], 14, 14),
     "why_say_tall": root("vertical", [label("20dp"), title(22, 3, weight="7"), reason(15, 4, weight="7"), act(18, 5, weight="9"), note(weight="7"), gap(h="8dp"), buttons("40dp")], 14, 14),
@@ -88,10 +88,10 @@ INFO = HEAD + f'''<appwidget-provider {NS}
     android:description="@string/why_widget_desc"
     android:initialLayout="@layout/why_ask_wide"
     android:previewLayout="@layout/why_ask_wide"
-    android:minWidth="110dp"
+    android:minWidth="150dp"
     android:minHeight="110dp"
-    android:minResizeWidth="110dp"
-    android:minResizeHeight="90dp"
+    android:minResizeWidth="150dp"
+    android:minResizeHeight="110dp"
     android:resizeMode="horizontal|vertical"
     android:targetCellWidth="4"
     android:targetCellHeight="2"

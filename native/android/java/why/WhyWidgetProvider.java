@@ -26,7 +26,7 @@ public class WhyWidgetProvider extends AppWidgetProvider {
     static final int[] ASK = {R.layout.why_ask_low, R.layout.why_ask_small, R.layout.why_ask_wide, R.layout.why_ask_tall, R.layout.why_ask_large};
     static final int[] SAY = {R.layout.why_say_low, R.layout.why_say_small, R.layout.why_say_wide, R.layout.why_say_tall, R.layout.why_say_large};
     /** Düzenin seçildiği en küçük hücre, dp. */
-    static final float[][] FROM = {{40, 40}, {120, 150}, {220, 100}, {120, 270}, {240, 250}};
+    static final float[][] FROM = {{40, 40}, {120, 150}, {220, 150}, {120, 270}, {240, 250}};
 
     @Override
     public void onEnabled(Context c) {
@@ -89,6 +89,9 @@ public class WhyWidgetProvider extends AppWidgetProvider {
             v.setTextViewText(R.id.why_question, s.question);
             v.setTextViewText(R.id.why_left, s.left);
             v.setTextViewText(R.id.why_right, s.right);
+            // Tek kelime tek satırda kalsın, yoksa yazı büyürken ortasından bölünüyor.
+            v.setInt(R.id.why_left, "setMaxLines", lines(s.left));
+            v.setInt(R.id.why_right, "setMaxLines", lines(s.right));
             v.setTextViewText(R.id.why_none, s.none);
             v.setViewVisibility(R.id.why_foot, s.none.isEmpty() ? View.GONE : View.VISIBLE);
             v.setTextViewText(R.id.why_back, s.back ? "Geri" : "");
@@ -115,6 +118,10 @@ public class WhyWidgetProvider extends AppWidgetProvider {
         v.setViewVisibility(R.id.why_claude, s.tired ? View.VISIBLE : View.GONE);
         v.setOnClickPendingIntent(R.id.why_claude, activity(c, WhyTap.CLAUDE, s.token));
         return v;
+    }
+
+    private static int lines(String text) {
+        return Math.min(3, text.split(" ").length);
     }
 
     static PendingIntent open(Context c) {
