@@ -8,6 +8,7 @@
 //   sleep.SleepWidgetProvider : uyku borcu widget'ı; sleep.SleepActivity izin ve ayar ekranı;
 //   sleep.SleepSyncJob : Health Connect'e arada bir bakan iş
 //   energy.EnergyWidgetProvider / EnergyActivity / EnergySyncJob : enerji tahmini, aynı düzen
+//   battery.BatteryWidgetProvider / BatteryActivity / BatterySyncJob : beden pili, aynı düzen
 const fs = require('fs');
 const path = require('path');
 const { withAndroidManifest, withDangerousMod, AndroidConfig } = require('expo/config-plugins');
@@ -131,6 +132,32 @@ function withComponents(config) {
       });
     }
 
+    if (!app.receiver.some((r) => r.$['android:name'] === '.battery.BatteryWidgetProvider')) {
+      app.receiver.push({
+        $: {
+          'android:name': '.battery.BatteryWidgetProvider',
+          'android:exported': 'false',
+          'android:label': '@string/battery_widget_label',
+        },
+        'intent-filter': [{ action: [{ $: { 'android:name': 'android.appwidget.action.APPWIDGET_UPDATE' } }] }],
+        'meta-data': [{ $: { 'android:name': 'android.appwidget.provider', 'android:resource': '@xml/battery_widget_info' } }],
+      });
+    }
+
+    if (!app.activity.some((a) => a.$['android:name'] === '.battery.BatteryActivity')) {
+      app.activity.push({
+        $: {
+          'android:name': '.battery.BatteryActivity',
+          'android:exported': 'false',
+          'android:label': '@string/battery_widget_label',
+          'android:theme': '@android:style/Theme.DeviceDefault.NoActionBar',
+          'android:launchMode': 'singleTask',
+          'android:taskAffinity': '',
+          'android:excludeFromRecents': 'true',
+        },
+      });
+    }
+
     // Health Connect, izin ekranındaki "veri nasıl kullanılıyor" bağlantısı olmayan app'e izin vermez.
     // Bu takma adı sadece sistem çağırabilir (START_VIEW_PERMISSION_USAGE).
     app['activity-alias'] = app['activity-alias'] ?? [];
@@ -165,6 +192,15 @@ function withComponents(config) {
       app.service.push({
         $: {
           'android:name': '.energy.EnergySyncJob',
+          'android:exported': 'false',
+          'android:permission': 'android.permission.BIND_JOB_SERVICE',
+        },
+      });
+    }
+    if (!app.service.some((x) => x.$['android:name'] === '.battery.BatterySyncJob')) {
+      app.service.push({
+        $: {
+          'android:name': '.battery.BatterySyncJob',
           'android:exported': 'false',
           'android:permission': 'android.permission.BIND_JOB_SERVICE',
         },
