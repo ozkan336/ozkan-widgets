@@ -21,7 +21,7 @@ yüzden minimum tutulur.
 - android.permission.health.READ_SLEEP (uyku borcu widget'ı, Health Connect'ten sadece uyku; Özkan 23 Aralık 2026'da onayladı)
 - android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND (aynı widget app kapalıyken yenilensin diye; aynı gün onayladı)
 - android.permission.health.READ_HEART_RATE, READ_RESTING_HEART_RATE, READ_HEART_RATE_VARIABILITY, READ_STEPS
-  (enerji widget'ı; Özkan 23 Aralık 2026'da dördünü de onayladı)
+  (enerji widget'ı; Özkan 23 Aralık 2026'da dördünü de onayladı. Pil widget'ı da aynılarını kullanır)
 
 Health Connect'ten başka veri türü (kilo, SpO2, sıcaklık vb.) okumak da yeni izindir: önce sor.
 
@@ -94,6 +94,11 @@ atlama veya silme.
     Etiketleri Özkan `EnergyActivity`'de kendi yazar (en çok 24; `tags` ve `events` tercihleri, öğrenmede her seferinde
     yeniden hesaplanır). Widget'a etiket düğmesi KOYMA: denendi, kalabalık buldu. `EnergyAsk` günde 4 kez bildirimle puan sorar, saatlemeyi 15 dakikalık iş yapar (alarm yok).
     Ekran süresi bilerek yok: PACKAGE_USAGE_STATS kara listede.
+  - **Pil widget'ı native'dir** (`native/android/java/battery/`): Garmin Body Battery benzeri. `BatteryModel` saf Java'dır (düz `javac` ile
+    test edilir): son 9 gün 15 dakikalık dilimlerle baştan oynatılır, uyku doldurur, nabız ve hareket boşaltır, her şey Özkan'ın kendi
+    ortalamasına göre. Kaynak kararı Özkan'ın (25 Aralık 2026), değiştirme: uyku sadece Fitbit; nabız, dinlenik nabız, gece ve gündüz HRV
+    Huawei (Health Sync); Huawei'nin uyku ve stres verisi alınmaz. Fitbit nabzı/HRV'si sadece Huawei boşsa ve kendi ortalamasıyla.
+    Puan İSTEMEZ: tek girdi "Daha doluyum / Daha boşum" (`fixes`). İzinler enerji widget'ıyla ortak. 8 düzen, `native/gen_battery_layouts.py`.
   - Honor launcher'ı hücreyi olduğundan ~%10 yüksek bildirir; bildirilen ölçüye göre resim çizen
     widget alttan üstten kesilir. Native layout'ta match_parent + ağırlık + autoSize kullan,
     yazıya wrap_content yükseklik güvenme.

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="battery_widget_label">Pil</string>
+    <string name="battery_widget_desc">Beden pilin: uykuyla dolar, nabız ve hareketle boşalır</string>
+</resources>
