@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.ozkan.widgets.battery.RenderTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-25T11:41:31.059Z" hostname="runnervmee2he" time="14.985">
+  <properties/>
+  <testcase name="sheets" classname="com.ozkan.widgets.battery.RenderTest" time="14.917"/>
+  <testcase name="fixes" classname="com.ozkan.widgets.battery.RenderTest" time="0.068"/>
+  <system-out><![CDATA[SORUN 1-ogle 130x110 battery_low: battery_sub "Sabah 97, gün 19 yedi" kucuk yazi 10.5
+SORUN 1-ogle 130x160 battery_small: battery_sub "Sabah 97, gün 19 yedi" kucuk yazi 10.0
+SORUN 1-ogle 250x100 battery_wide_low: battery_sub "Sabah 97, gün 19 yedi" kucuk yazi 10.0
+SORUN 1-ogle 130x310 battery_tall: battery_sub "Sabah 97, gün 19 yedi" kucuk yazi 10.0
+SORUN 2-spor-gece-buyukyazi 130x110 battery_low: battery_sub "Sabah 98, spor 17 yedi" kucuk yazi 10.0
+SORUN 2-spor-gece-buyukyazi 130x160 battery_small: battery_sub "Sabah 98, spor 17 yedi" kucuk yazi 9.0
+SORUN 2-spor-gece-buyukyazi 250x100 battery_wide_low: battery_sub "Sabah 98, spor 17 yedi" kucuk yazi 10.0
+SORUN 2-spor-gece-buyukyazi 130x310 battery_tall: battery_sub "Sabah 98, spor 17 yedi" kucuk yazi 9.0
+SORUN 4-gergin 130x110 battery_low: battery_sub "Sabah 97, nabız 21 yedi" kucuk yazi 9.0
+SORUN 4-gergin 130x160 battery_small: battery_sub "Sabah 97, nabız 21 yedi" kucuk yazi 9.0
+SORUN 4-gergin 250x100 battery_wide_low: battery_sub "Sabah 97, nabız 21 yedi" kucuk yazi 9.0
+SORUN 4-gergin 250x170 battery_wide: battery_sub "Sabah 97, nabız 21 yedi" kucuk yazi 10.5
+SORUN 4-gergin 130x310 battery_tall: battery_sub "Sabah 97, nabız 21 yedi" kucuk yazi 9.0
+SORUN 5-bekliyor 130x110 battery_low: battery_sub "Gece verisi bekleniyor" kucuk yazi 10.5
+SORUN 5-bekliyor 130x160 battery_small: battery_sub "Gece verisi bekleniyor" kucuk yazi 10.0
+SORUN 5-bekliyor 250x100 battery_wide_low: battery_sub "Gece verisi bekleniyor" kucuk yazi 10.5
+SORUN 5-bekliyor 130x310 battery_tall: battery_sub "Gece verisi bekleniyor" kucuk yazi 10.0
+SORUN 8-gece 130x110 battery_low: battery_sub "Sabah 97, spor 17 yedi" kucuk yazi 10.0
+SORUN 8-gece 130x160 battery_small: battery_sub "Sabah 97, spor 17 yedi" kucuk yazi 9.5
+SORUN 8-gece 250x100 battery_wide_low: battery_sub "Sabah 97, spor 17 yedi" kucuk yazi 10.0
+SORUN 8-gece 130x310 battery_tall: battery_sub "Sabah 97, spor 17 yedi" kucuk yazi 9.5
+SORUN SAYISI 21
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,123 @@
+
+Welcome to Gradle 8.14.3!
+
+Here are the highlights of this release:
+ - Java 24 support
+ - GraalVM Native Image toolchain selection
+ - Enhancements to test reporting
+ - Build Authoring improvements
+
+For more details see https://docs.gradle.org/8.14.3/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :preBuild UP-TO-DATE
+> Task :preDebugBuild UP-TO-DATE
+> Task :generateDebugResValues
+> Task :generateDebugResources
+> Task :packageDebugResources
+> Task :processDebugNavigationResources
+> Task :preDebugUnitTestBuild UP-TO-DATE
+> Task :javaPreCompileDebugUnitTest
+> Task :javaPreCompileDebug
+> Task :writeDebugAarMetadata
+> Task :parseDebugLocalResources
+> Task :generateDebugRFile
+> Task :compileDebugLibraryResources
+> Task :checkDebugUnitTestAarMetadata
+
+> Task :compileDebugJavaWithJavac
+Note: /home/runner/work/ozkan-widgets/ozkan-widgets/native/android/java/TimerActivity.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :generateDebugUnitTestResValues
+> Task :bundleLibCompileToJarDebug
+> Task :bundleLibRuntimeToJarDebug
+> Task :mapDebugUnitTestSourceSetPaths
+> Task :generateDebugUnitTestResources
+> Task :extractDeepLinksDebug
+> Task :generateDebugUnitTestAssets UP-TO-DATE
+> Task :mergeDebugShaders
+> Task :compileDebugShaders NO-SOURCE
+> Task :generateDebugAssets UP-TO-DATE
+> Task :mergeDebugUnitTestResources
+> Task :mergeDebugAssets
+> Task :processDebugManifest
+> Task :mergeDebugUnitTestAssets
+> Task :processDebugUnitTestManifest
+> Task :processDebugJavaRes NO-SOURCE
+> Task :processDebugUnitTestJavaRes NO-SOURCE
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:checkDebugAarMetadata
+> Task :app:javaPreCompileDebug
+> Task :app:processDebugNavigationResources
+> Task :app:compileDebugNavigationResources
+> Task :app:generateDebugResValues
+> Task :app:mapDebugSourceSetPaths
+> Task :app:generateDebugResources
+> Task :app:mergeDebugResources
+> Task :app:packageDebugResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :app:processDebugMainManifest
+> Task :app:parseDebugLocalResources
+> Task :app:processDebugManifest
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest
+> Task :app:processDebugJavaRes NO-SOURCE
+> Task :app:processDebugUnitTestJavaRes NO-SOURCE
+> Task :app:processDebugManifestForPackage
+> Task :processDebugUnitTestResources
+> Task :app:processDebugResources
+> Task :compileDebugUnitTestJavaWithJavac
+> Task :packageDebugUnitTestForUnitTest
+> Task :generateDebugUnitTestConfig
+
+> Task :app:compileDebugJavaWithJavac
+Note: /home/runner/work/ozkan-widgets/ozkan-widgets/native/android/java/TimerActivity.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :testDebugUnitTest
+
+RenderTest > sheets STANDARD_OUT
+    SORUN 1-ogle 130x110 battery_low: battery_sub "Sabah 97, gün 19 yedi" kucuk yazi 10.5
+    SORUN 1-ogle 130x160 battery_small: battery_sub "Sabah 97, gün 19 yedi" kucuk yazi 10.0
+    SORUN 1-ogle 250x100 battery_wide_low: battery_sub "Sabah 97, gün 19 yedi" kucuk yazi 10.0
+    SORUN 1-ogle 130x310 battery_tall: battery_sub "Sabah 97, gün 19 yedi" kucuk yazi 10.0
+    SORUN 2-spor-gece-buyukyazi 130x110 battery_low: battery_sub "Sabah 98, spor 17 yedi" kucuk yazi 10.0
+    SORUN 2-spor-gece-buyukyazi 130x160 battery_small: battery_sub "Sabah 98, spor 17 yedi" kucuk yazi 9.0
+    SORUN 2-spor-gece-buyukyazi 250x100 battery_wide_low: battery_sub "Sabah 98, spor 17 yedi" kucuk yazi 10.0
+    SORUN 2-spor-gece-buyukyazi 130x310 battery_tall: battery_sub "Sabah 98, spor 17 yedi" kucuk yazi 9.0
+    SORUN 4-gergin 130x110 battery_low: battery_sub "Sabah 97, nabız 21 yedi" kucuk yazi 9.0
+    SORUN 4-gergin 130x160 battery_small: battery_sub "Sabah 97, nabız 21 yedi" kucuk yazi 9.0
+    SORUN 4-gergin 250x100 battery_wide_low: battery_sub "Sabah 97, nabız 21 yedi" kucuk yazi 9.0
+    SORUN 4-gergin 250x170 battery_wide: battery_sub "Sabah 97, nabız 21 yedi" kucuk yazi 10.5
+    SORUN 4-gergin 130x310 battery_tall: battery_sub "Sabah 97, nabız 21 yedi" kucuk yazi 9.0
+    SORUN 5-bekliyor 130x110 battery_low: battery_sub "Gece verisi bekleniyor" kucuk yazi 10.5
+    SORUN 5-bekliyor 130x160 battery_small: battery_sub "Gece verisi bekleniyor" kucuk yazi 10.0
+    SORUN 5-bekliyor 250x100 battery_wide_low: battery_sub "Gece verisi bekleniyor" kucuk yazi 10.5
+    SORUN 5-bekliyor 130x310 battery_tall: battery_sub "Gece verisi bekleniyor" kucuk yazi 10.0
+    SORUN 8-gece 130x110 battery_low: battery_sub "Sabah 97, spor 17 yedi" kucuk yazi 10.0
+    SORUN 8-gece 130x160 battery_small: battery_sub "Sabah 97, spor 17 yedi" kucuk yazi 9.5
+    SORUN 8-gece 250x100 battery_wide_low: battery_sub "Sabah 97, spor 17 yedi" kucuk yazi 10.0
+    SORUN 8-gece 130x310 battery_tall: battery_sub "Sabah 97, spor 17 yedi" kucuk yazi 9.5
+    SORUN SAYISI 21
+
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:testDebugUnitTest NO-SOURCE
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798198843855.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/ozkan-widgets/ozkan-widgets/preview/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 1m 8s
+49 actionable tasks: 49 executed
+exit 0
