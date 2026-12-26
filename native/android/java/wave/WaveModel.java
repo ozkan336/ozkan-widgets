@@ -135,7 +135,7 @@ final class WaveModel {
         w.height = clamp(0.5 + 0.5 * slept / need, 0.6, 1);
 
         long[] at = {w.wake, w.from[RISING], w.peak, w.dip, w.evening, w.from[WINDOW], w.from[LATE], w.from[LATE] + 3 * HOUR};
-        double[] level = {0.14, 0.62, 0.96, 0.5, 0.9, 0.32, 0.18, 0.06};
+        double[] level = {0.14, 0.62, 0.96, 0.5, 0.9, 0.36, 0.22, 0.04};
         System.arraycopy(at, 0, w.at, 0, at.length);
         System.arraycopy(level, 0, w.level, 0, level.length);
         return w;

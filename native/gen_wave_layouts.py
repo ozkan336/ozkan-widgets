@@ -29,7 +29,7 @@ LAYOUTS = {
     # 2x1
     "wave_mini": root("vertical", [line(13, weight="2"), hero(22, weight="3")], 14, 8),
     # 4x1
-    "wave_flat": root("horizontal", [box("vertical", [line(13, weight="2"), hero(22, weight="3")], w="0dp", weight="1"), gap("12dp", "match_parent"),
+    "wave_flat": root("horizontal", [box("vertical", [line(13, weight="2"), hero(26, weight="3")], w="0dp", weight="1"), gap("12dp", "match_parent"),
                                      chart("0dp", "match_parent")], 16, 8),
     # 2x2
     "wave_square": root("vertical", [line(h="18dp"), hero(24, h="30dp"), gap(h="6dp"), chart()], 14, 12),

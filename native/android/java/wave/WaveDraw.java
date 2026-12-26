@@ -81,20 +81,20 @@ final class WaveDraw {
         g.drawCircle(x, cy, 5 * d, p);
     }
 
-    /** Sıradaki dönüş önce yazılır, ona değen ötekiler yazılmaz. */
+    /** Saatler dilimin başlangıcıdır (üstteki geri sayım ve listeyle aynı), yazı tepenin altında durur. Sıradaki önce yazılır, ona değen ötekiler yazılmaz. */
     private static void labels(Canvas g, Paint p, WaveModel.Wave w, long now, float width, float side, float top, float bottom, float d, float text, boolean names, int ink, int soft) {
-        long[] when = {w.peak, w.dip, w.evening, w.from[WaveModel.WINDOW]};
+        long[] when = {w.from[WaveModel.PEAK], w.from[WaveModel.DIP], w.from[WaveModel.EVENING], w.from[WaveModel.WINDOW]}, spot = {w.peak, w.dip, w.evening, when[3]};
         String[] name = {WaveText.NAME[1], WaveText.NAME[2], WaveText.NAME[3], WaveText.NAME[5]};
         int next = 0;
         while (next < 3 && when[next] <= now) next++;
         float[][] used = new float[4][];
         for (int k = 0; k < 4; k++) {
             int i = (next + k) % 4;
-            boolean bright = i == next && when[i] > now, gone = when[i] <= now;
+            boolean bright = i == next && when[i] > now, gone = spot[i] <= now;
             p.setTextSize(text);
             p.setTypeface(bright ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
             String clock = WaveText.clock(when[i]);
-            float wide = Math.max(p.measureText(clock), names ? p.measureText(name[i]) : 0), px = x(w, when[i], width, side);
+            float wide = Math.max(p.measureText(clock), names ? p.measureText(name[i]) : 0), px = x(w, spot[i], width, side);
             float mid = Math.max(wide / 2, Math.min(width - wide / 2, px));
             boolean clash = false;
             for (float[] u : used) if (u != null && mid - wide / 2 < u[1] + 5 * d && mid + wide / 2 > u[0] - 5 * d) clash = true;
@@ -102,7 +102,7 @@ final class WaveDraw {
             used[i] = new float[] {mid - wide / 2, mid + wide / 2};
             if (!gone && i < 3) {
                 p.setColor(ink);
-                g.drawCircle(px, y(w, when[i], top, bottom), 3 * d, p);
+                g.drawCircle(px, y(w, spot[i], top, bottom), 3 * d, p);
             }
             p.setTextAlign(Paint.Align.CENTER);
             p.setColor(bright ? ink : gone ? alpha(soft, 0.65f) : soft);

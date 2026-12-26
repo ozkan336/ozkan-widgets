@@ -26,7 +26,7 @@ final class WaveText {
             case WaveModel.GROGGY:
             case WaveModel.RISING: return "Zirveye " + left(w.from[WaveModel.PEAK] - now);
             case WaveModel.FALLING: return "Dibe " + left(w.from[WaveModel.DIP] - now);
-            case WaveModel.RECOVER: return "2. zirveye " + left(w.from[WaveModel.EVENING] - now);
+            case WaveModel.RECOVER: return "Zirveye " + left(w.from[WaveModel.EVENING] - now);
             case WaveModel.WIND: return "Uykuya " + left(w.from[WaveModel.WINDOW] - now);
             case WaveModel.WINDOW: return "Yatma vakti";
             case WaveModel.LATE: return "Yat artık";
