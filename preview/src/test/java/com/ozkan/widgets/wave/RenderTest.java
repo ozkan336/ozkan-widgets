@@ -31,7 +31,7 @@ public class RenderTest {
         NOW = D * WaveModel.DAY - OFF + (long) (hour * 3600000);
         List<WaveModel.Night> l = new ArrayList<>();
         if (asleep > 0) for (int i = today ? 0 : 1; i < 14; i++) l.add(i == 0 ? new WaveModel.Night(D, asleep, wake, 30) : new WaveModel.Night(D - i, 430, 510 + (i % 5 - 2) * 15, 30));
-        return WaveModel.of(l, NOW, OFF, 480);
+        return WaveModel.of(l, NOW, OFF, 480, new ArrayList<>());
     }
 
     View render(Context c, WaveModel.Wave s, int w, int h, float lie, String name) throws Exception {
