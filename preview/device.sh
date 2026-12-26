@@ -1,5 +1,6 @@
 #!/bin/bash
 O=../out-dev; mkdir -p $O; P=com.ozkan.widgets; S=$P/.wave.WaveActivity
+adb(){ timeout 60 /usr/bin/env adb "$@"; }
 shot(){ adb exec-out screencap -p > $O/dev-$1.png; }
 adb root; sleep 4; adb wait-for-device; adb shell settings put system time_12_24 24; off=$((15-10#$(date -u +%H))); [ $off -ge 0 ] && Z=Etc/GMT-$off || Z=Etc/GMT+$((-off)); adb shell cmd alarm set-timezone $Z; adb shell setprop persist.sys.timezone $Z; adb shell date
 adb install -r app/build/outputs/apk/debug/app-debug.apk
