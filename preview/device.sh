@@ -9,7 +9,10 @@ adb install -r writer/build/outputs/apk/fitbit/debug/writer-fitbit-debug.apk
 for x in SLEEP HEART_RATE RESTING_HEART_RATE HEART_RATE_VARIABILITY STEPS; do adb shell pm grant test.fitbit.writer android.permission.health.WRITE_$x; done
 adb shell am start -W -n test.fitbit.writer/com.ozkan.sleepwriter.Main; sleep 10; adb logcat -d | grep SLEEPTEST
 for x in SLEEP HEALTH_DATA_IN_BACKGROUND STEPS; do adb shell pm grant $P android.permission.health.READ_$x; done
-adb shell am start -W -n $S; sleep 10; shot ekran1; adb shell input swipe 500 1900 500 500 500; sleep 2; shot ekran2
+adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher; sleep 3
+adb shell am start -W -n $S; sleep 10; shot ekran1; adb shell input swipe 500 1500 500 1150 600; sleep 2; shot ekran2
+for i in 1 2 3 4 5; do adb shell input swipe 500 1900 500 500 250; adb shell input swipe 500 500 500 1900 250; done; sleep 2; echo "== kaydirma"; adb shell pidof $P; adb shell dumpsys gfxinfo $P | grep "Total frames\|Janky"
+adb shell input swipe 500 1900 500 500 500; sleep 2; shot ekran3
 adb shell am broadcast -n $P/.wave.WaveWidgetProvider -a $P.wave.TICK; sleep 1
 echo "== prefs"; adb shell cat /data/data/$P/shared_prefs/wave_widget.xml | cut -c1-400; adb shell pm revoke $P android.permission.health.READ_STEPS; sleep 1; adb shell am start -W -n $S; sleep 5; shot adimsiz
 echo "== hatalar"; adb logcat -d | grep "FATAL\|SleepHealth\|WaveHealth" -A8 | head -60
