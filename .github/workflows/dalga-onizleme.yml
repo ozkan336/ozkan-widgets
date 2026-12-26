@@ -15,7 +15,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.14.3' }
       - name: Çiz
-        run: cd preview && gradle testDebugUnitTest --no-daemon > ../log.txt 2>&1; echo "exit $?" >> ../log.txt
+        run: cd preview && for i in 1 2 3 4; do gradle testDebugUnitTest --no-daemon > ../log.txt 2>&1; r=$?; grep -q "status code 429" ../log.txt || break; sleep 45; done; (exit $r); echo "exit $?" >> ../log.txt
         shell: bash {0}
       - name: KVM
         run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
