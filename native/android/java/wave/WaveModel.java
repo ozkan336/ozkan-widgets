@@ -51,15 +51,24 @@ final class WaveModel {
             return p;
         }
 
-        /** 0..1, yumuşak geçişli. */
+        /** 0..1. Noktalardan geçen, aralarda taşmayan yumuşak eğri (monoton kübik): tepeler ve dip tam yerinde kalır. */
         double level(long now) {
+            int n = at.length;
             if (now <= at[0]) return level[0] * height;
-            for (int i = 1; i < at.length; i++) {
-                if (now > at[i]) continue;
-                double x = (now - at[i - 1]) / (double) Math.max(1, at[i] - at[i - 1]);
-                return (level[i - 1] + (level[i] - level[i - 1]) * (1 - Math.cos(Math.PI * x)) / 2) * height;
-            }
-            return level[level.length - 1] * height;
+            if (now >= at[n - 1]) return level[n - 1] * height;
+            int i = 0;
+            while (now > at[i + 1]) i++;
+            double h = at[i + 1] - at[i], x = (now - at[i]) / h, a = slope(i) * h, b = slope(i + 1) * h, rise = level[i + 1] - level[i];
+            return (level[i] + x * (a + x * (3 * rise - 2 * a - b + x * (a + b - 2 * rise)))) * height;
+        }
+
+        private double slope(int i) {
+            int n = at.length;
+            if (i == 0 || i == n - 1) return 0;
+            double h0 = at[i] - at[i - 1], h1 = at[i + 1] - at[i], d0 = (level[i] - level[i - 1]) / h0, d1 = (level[i + 1] - level[i]) / h1;
+            if (d0 * d1 <= 0) return 0;
+            double w0 = 2 * h1 + h0, w1 = h1 + 2 * h0;
+            return (w0 + w1) / (w0 / d0 + w1 / d1);
         }
     }
 
