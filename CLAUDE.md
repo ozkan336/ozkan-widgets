@@ -21,7 +21,7 @@ yüzden minimum tutulur.
 - android.permission.health.READ_SLEEP (uyku borcu widget'ı, Health Connect'ten sadece uyku; Özkan 23 Aralık 2026'da onayladı)
 - android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND (aynı widget app kapalıyken yenilensin diye; aynı gün onayladı)
 - android.permission.health.READ_HEART_RATE, READ_RESTING_HEART_RATE, READ_HEART_RATE_VARIABILITY, READ_STEPS
-  ("Yorgun musun?" widget'ı; Özkan 23 Aralık 2026'da eski enerji widget'ı için dördünü de onayladı, widget 25 Aralık'ta değişti. Pil widget'ı da aynılarını kullanır)
+  ("Yorgun musun?" widget'ı; Özkan 23 Aralık 2026'da eski enerji widget'ı için dördünü de onayladı, widget 25 Aralık'ta değişti.)
 
 Health Connect'ten başka veri türü (kilo, SpO2, sıcaklık vb.) okumak da yeni izindir: önce sor.
 
@@ -100,11 +100,12 @@ atlama veya silme.
       Huawei'den (Gadgetbridge ya da Health Sync; 26 Aralık 2026'da Gadgetbridge'e geçiyor). Huawei'nin olmadığı gün Fitbit'inki kullanılır ama sadece kendi ortalamasıyla kıyaslanır.
       Stres hiçbir yerden okunmaz.
     - Ekran süresi kabadır (15 dakikada bir "ekran açık mı"): PACKAGE_USAGE_STATS kara listede.
-  - **Pil widget'ı native'dir** (`native/android/java/battery/`): Garmin Body Battery benzeri. `BatteryModel` saf Java'dır (düz `javac` ile
-    test edilir): son 9 gün 15 dakikalık dilimlerle baştan oynatılır, uyku doldurur, nabız ve hareket boşaltır, her şey Özkan'ın kendi
-    ortalamasına göre. Kaynak kararı Özkan'ın (25 Aralık 2026), değiştirme: uyku sadece Fitbit; nabız, dinlenik nabız, gece ve gündüz HRV
-    Huawei (Gadgetbridge ya da Health Sync); Huawei'nin uyku ve stres verisi alınmaz. Fitbit nabzı/HRV'si sadece Huawei boşsa ve kendi ortalamasıyla.
-    Puan İSTEMEZ: tek girdi "Daha doluyum / Daha boşum" (`fixes`). İzinler "Yorgun musun?" ile ortak. `energy_colors.xml` ve `energy_btn.xml` eski enerji widget'ından kaldı, pil kullanır: silme. 8 düzen, `native/gen_battery_layouts.py`.
+  - **Gün dalgası widget'ı native'dir** (`native/android/java/wave/`): Rise'ın enerji takvimi. 26 Aralık 2026'da pil widget'ının yerini aldı:
+    Özkan pili sevmedi ve nabız/HRV verisine güvenmedi, istediği Rise'daki zirve ve dip dalgasıydı. Pili, puanı veya yüzdeyi geri getirme.
+    `WaveModel` saf Java'dır (düz `javac` ile test edilir). Tek veri Fitbit uykusudur (`SleepBridge`), nabız/HRV/adım okunmaz. Dilimler:
+    mahmurluk, zirve, dip, 2. zirve, yavaşlama, uyku. Geç kalkınca kayar, az uyuyunca alçalır. Saatler yayınlanmış aralıklardan tahmindir, ölçüm değil.
+    Soru, düğme, skor koyma. `WaveDraw` dalgayı hücrenin boyunda resim olarak çizer (fitXY). Nokta 5 dakikada bir, telefonu uyandırmayan
+    alarmla (`TICK`, RTC) ilerler; `WaveSyncJob` ~15 dakikada bir yeni geceye bakar. 5 düzen, `native/gen_wave_layouts.py`.
   - Honor launcher'ı hücreyi olduğundan ~%10 yüksek bildirir; bildirilen ölçüye göre resim çizen
     widget alttan üstten kesilir. Native layout'ta match_parent + ağırlık + autoSize kullan,
     yazıya wrap_content yükseklik güvenme.

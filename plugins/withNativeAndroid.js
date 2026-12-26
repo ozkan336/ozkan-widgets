@@ -9,7 +9,7 @@
 //   sleep.SleepSyncJob : Health Connect'e arada bir bakan iş
 //   why.WhyWidgetProvider / WhyActivity / WhySyncJob : "Yorgun musun?", aynı düzen
 //   why.WhyTap : görünmez aracı ekran, ışığı bir kez ölçer ve "Claude'a sor"u açar (exported=false)
-//   battery.BatteryWidgetProvider / BatteryActivity / BatterySyncJob : beden pili, aynı düzen
+//   wave.WaveWidgetProvider / WaveActivity / WaveSyncJob : gün dalgası (zirve, dip, uyku saati), aynı düzen
 const fs = require('fs');
 const path = require('path');
 const { withAndroidManifest, withDangerousMod, AndroidConfig } = require('expo/config-plugins');
@@ -133,24 +133,24 @@ function withComponents(config) {
       });
     }
 
-    if (!app.receiver.some((r) => r.$['android:name'] === '.battery.BatteryWidgetProvider')) {
+    if (!app.receiver.some((r) => r.$['android:name'] === '.wave.WaveWidgetProvider')) {
       app.receiver.push({
         $: {
-          'android:name': '.battery.BatteryWidgetProvider',
+          'android:name': '.wave.WaveWidgetProvider',
           'android:exported': 'false',
-          'android:label': '@string/battery_widget_label',
+          'android:label': '@string/wave_widget_label',
         },
         'intent-filter': [{ action: [{ $: { 'android:name': 'android.appwidget.action.APPWIDGET_UPDATE' } }] }],
-        'meta-data': [{ $: { 'android:name': 'android.appwidget.provider', 'android:resource': '@xml/battery_widget_info' } }],
+        'meta-data': [{ $: { 'android:name': 'android.appwidget.provider', 'android:resource': '@xml/wave_widget_info' } }],
       });
     }
 
-    if (!app.activity.some((a) => a.$['android:name'] === '.battery.BatteryActivity')) {
+    if (!app.activity.some((a) => a.$['android:name'] === '.wave.WaveActivity')) {
       app.activity.push({
         $: {
-          'android:name': '.battery.BatteryActivity',
+          'android:name': '.wave.WaveActivity',
           'android:exported': 'false',
-          'android:label': '@string/battery_widget_label',
+          'android:label': '@string/wave_widget_label',
           'android:theme': '@android:style/Theme.DeviceDefault.NoActionBar',
           'android:launchMode': 'singleTask',
           'android:taskAffinity': '',
@@ -211,10 +211,10 @@ function withComponents(config) {
         },
       });
     }
-    if (!app.service.some((x) => x.$['android:name'] === '.battery.BatterySyncJob')) {
+    if (!app.service.some((x) => x.$['android:name'] === '.wave.WaveSyncJob')) {
       app.service.push({
         $: {
-          'android:name': '.battery.BatterySyncJob',
+          'android:name': '.wave.WaveSyncJob',
           'android:exported': 'false',
           'android:permission': 'android.permission.BIND_JOB_SERVICE',
         },

@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<scale xmlns:android="http://schemas.android.com/apk/res/android" android:scaleGravity="start|fill_vertical" android:scaleWidth="100%">
-<shape android:shape="rectangle">
-    <solid android:color="@color/energy_dip" />
-    <corners android:radius="4dp" />
-</shape>
-</scale>

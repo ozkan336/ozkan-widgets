@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wave_widget_label">Gün dalgası</string>
+    <string name="wave_widget_desc">Bugünkü zirven, dibin ve uyku saatin, Fitbit uykundan</string>
+</resources>

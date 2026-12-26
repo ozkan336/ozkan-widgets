@@ -1,0 +1,167 @@
+package com.ozkan.widgets.wave;
+
+import android.app.AlarmManager;
+import android.app.PendingIntent;
+import android.appwidget.AppWidgetManager;
+import android.appwidget.AppWidgetProvider;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.os.Build;
+import android.os.Bundle;
+import android.util.SizeF;
+import android.widget.RemoteViews;
+
+import com.ozkan.widgets.R;
+import com.ozkan.widgets.sleep.SleepBridge;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.TimeZone;
+
+/** Gün dalgası: Rise'ın enerji takvimi. Sadece Fitbit uykusundan çıkar. Puan, soru, düğme yok. Düzenler: native/gen_wave_layouts.py */
+public class WaveWidgetProvider extends AppWidgetProvider {
+    private static final String TICK = "com.ozkan.widgets.wave.TICK";
+
+    static final int MINI = 0, FLAT = 1, SQUARE = 2, WIDE = 3, LARGE = 4;
+    static final int[] LAYOUT = {R.layout.wave_mini, R.layout.wave_flat, R.layout.wave_square, R.layout.wave_wide, R.layout.wave_large};
+    /** Düzenin seçildiği en küçük hücre, dp. */
+    static final float[][] FROM = {{40, 40}, {220, 40}, {100, 100}, {220, 100}, {240, 270}};
+    private static final int[] ROW = {R.id.wave_row_0, R.id.wave_row_1, R.id.wave_row_2, R.id.wave_row_3, R.id.wave_row_4, R.id.wave_row_5};
+    private static final int[] ROW_TIME = {R.id.wave_time_0, R.id.wave_time_1, R.id.wave_time_2, R.id.wave_time_3, R.id.wave_time_4, R.id.wave_time_5};
+
+    @Override
+    public void onEnabled(Context c) {
+        WaveSyncJob.forgetBattery(c);
+    }
+
+    @Override
+    public void onDisabled(Context c) {
+        WaveSyncJob.cancel(c);
+        AlarmManager a = c.getSystemService(AlarmManager.class);
+        if (a != null) a.cancel(tick(c));
+    }
+
+    @Override
+    public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
+        updateAll(c);
+        WaveSyncJob.ensure(c);
+        WaveSyncJob.now(c);
+        // Telefonu uyandırmayan alarm: ekran kapalıyken bekler, ekran açılınca noktayı yerine koyar.
+        AlarmManager a = c.getSystemService(AlarmManager.class);
+        long step = 5 * WaveModel.MIN, now = System.currentTimeMillis();
+        if (a != null) a.setRepeating(AlarmManager.RTC, (now / step + 1) * step, step, tick(c));
+    }
+
+    @Override
+    public void onAppWidgetOptionsChanged(Context c, AppWidgetManager m, int id, Bundle options) {
+        long now = System.currentTimeMillis();
+        update(c, m, id, wave(c, now), now);
+    }
+
+    @Override
+    public void onReceive(Context c, Intent intent) {
+        super.onReceive(c, intent);
+        if (TICK.equals(intent.getAction())) updateAll(c);
+    }
+
+    private static PendingIntent tick(Context c) {
+        return PendingIntent.getBroadcast(c, 751, new Intent(c, WaveWidgetProvider.class).setAction(TICK), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    static WaveModel.Wave wave(Context c, long now) {
+        List<WaveModel.Night> nights = new ArrayList<>();
+        for (long[] n : SleepBridge.fitbitNights(c)) nights.add(new WaveModel.Night(n[0], (int) n[1], (int) n[2], (int) n[3]));
+        return WaveModel.of(nights, now, TimeZone.getDefault().getOffset(now), SleepBridge.need(c));
+    }
+
+    static void updateAll(Context c) {
+        AppWidgetManager m = AppWidgetManager.getInstance(c);
+        int[] ids = m.getAppWidgetIds(new ComponentName(c, WaveWidgetProvider.class));
+        if (ids.length == 0) return;
+        long now = System.currentTimeMillis();
+        WaveModel.Wave w = wave(c, now);
+        for (int id : ids) update(c, m, id, w, now);
+    }
+
+    private static void update(Context c, AppWidgetManager m, int id, WaveModel.Wave w, long now) {
+        List<float[]> cells = cells(m.getAppWidgetOptions(id));
+        if (Build.VERSION.SDK_INT >= 31) m.updateAppWidget(id, views(c, w, now, cells));
+        else m.updateAppWidget(id, build(c, cells.isEmpty() ? WIDE : pick(cells.get(0)), w, now, cells.isEmpty() ? FROM[WIDE] : cells.get(0)));
+    }
+
+    /** Her düzen kendi en küçük hücresine bağlıdır, resmi ise ekrandaki gerçek hücreye göre çizilir. */
+    static RemoteViews views(Context c, WaveModel.Wave w, long now, List<float[]> cells) {
+        Map<SizeF, RemoteViews> map = new HashMap<>();
+        for (int i = 0; i < LAYOUT.length; i++) {
+            float[] cell = FROM[i];
+            for (float[] real : cells) if (pick(real) == i) cell = real;
+            map.put(new SizeF(FROM[i][0], FROM[i][1]), build(c, i, w, now, cell));
+        }
+        return new RemoteViews(map);
+    }
+
+    /** Launcher'ın bildirdiği hücreler, dikey ekranınki sonda. */
+    private static List<float[]> cells(Bundle o) {
+        List<float[]> out = new ArrayList<>();
+        int w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH), h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT);
+        int narrow = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH), high = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT);
+        if (w > 0 && h > 0) out.add(new float[] {w, h});
+        if (narrow > 0 && high > 0) out.add(new float[] {narrow, high});
+        return out;
+    }
+
+    /** Android'in seçtiği düzenin aynısı: sığanların en yakını. */
+    static int pick(float[] cell) {
+        int best = MINI;
+        double near = Double.MAX_VALUE;
+        for (int i = 0; i < FROM.length; i++) {
+            double x = cell[0] - FROM[i][0], y = cell[1] - FROM[i][1];
+            if (x < -1 || y < -1 || x * x + y * y >= near) continue;
+            near = x * x + y * y;
+            best = i;
+        }
+        return best;
+    }
+
+    static RemoteViews build(Context c, int size, WaveModel.Wave w, long now, float[] cell) {
+        RemoteViews v = new RemoteViews(c.getPackageName(), LAYOUT[size]);
+        boolean allowed = SleepBridge.canRead(c);
+        v.setTextViewText(R.id.wave_line, w.ready ? WaveText.line(w, now) : allowed ? "Fitbit uykusu yok" : "Uyku izni kapalı");
+        v.setTextViewText(R.id.wave_hero, w.ready ? WaveText.hero(w, now) : allowed ? "Veri bekliyor" : "Dokun ve aç");
+        if (size != MINI) {
+            if (w.ready) {
+                float[] box = box(size, cell);
+                v.setImageViewBitmap(R.id.wave_chart, WaveDraw.bitmap(c, w, now, box[0], box[1]));
+                v.setContentDescription(R.id.wave_chart, WaveText.spoken(w));
+            } else {
+                v.setImageViewResource(R.id.wave_chart, R.drawable.wave_empty);
+            }
+        }
+        if (size == LARGE) {
+            int phase = w.ready ? w.phase(now) : -1;
+            for (int i = 0; i < ROW.length; i++) {
+                int color = c.getColor(WaveText.PHASE[i] == phase ? R.color.sleep_accent : R.color.sleep_ink);
+                v.setTextViewText(ROW[i], WaveText.NAME[i]);
+                v.setTextViewText(ROW_TIME[i], w.ready ? WaveText.span(w, WaveText.PHASE[i]) : "");
+                v.setTextColor(ROW[i], color);
+                v.setTextColor(ROW_TIME[i], color);
+            }
+        }
+        v.setOnClickPendingIntent(android.R.id.background, PendingIntent.getActivity(c, 750, new Intent(c, WaveActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+        return v;
+    }
+
+    /** Dalga kutusunun ölçüsü, gen_wave_layouts.py'deki paylarla aynı. Küçük fark fitXY ile kapanır. */
+    private static float[] box(int size, float[] cell) {
+        float w = cell[0], h = cell[1];
+        switch (size) {
+            case FLAT: return new float[] {Math.max(40, (w - 44) * 0.5f), Math.max(20, h - 16)};
+            case SQUARE: return new float[] {Math.max(40, w - 28), Math.max(20, h - 24 - 18 - 30 - 6)};
+            case WIDE: return new float[] {Math.max(40, w - 32), Math.max(20, h - 24 - 18 - 32 - 6)};
+            default: return new float[] {Math.max(40, w - 40), Math.max(20, (h - 36 - 20 - 40 - 20) * 0.5f)};
+        }
+    }
+}
