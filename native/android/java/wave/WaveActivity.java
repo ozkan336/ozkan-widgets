@@ -248,7 +248,7 @@ public class WaveActivity extends Activity {
             g.restore();
             float high = 190 * d;
             g.translate(0, getHeight() - high);
-            WaveDraw.chart(getContext(), g, width, high, u, s, now);
+            WaveDraw.chart(getContext(), g, width, high, u, 0, s, now);
             g.restore();
 
             TextPaint p = new TextPaint(TextPaint.ANTI_ALIAS_FLAG);

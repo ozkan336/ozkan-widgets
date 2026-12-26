@@ -58,11 +58,12 @@ final class WaveDraw {
         Path round = new Path();
         round.addRoundRect(0, -2 * r, b.getWidth(), b.getHeight(), r, r, Path.Direction.CW);
         g.clipPath(round);
-        chart(c, g, b.getWidth(), b.getHeight(), k * unit(widthDp), s, now);
+        chart(c, g, b.getWidth(), b.getHeight(), k * unit(widthDp), r, s, now);
         return b;
     }
 
-    static void chart(Context c, Canvas g, float width, float height, float u, WaveShape s, long now) {
+    /** corner: alttaki yuvarlak köşe, saatler onun içine girmesin diye. */
+    static void chart(Context c, Canvas g, float width, float height, float u, float corner, WaveShape s, long now) {
         boolean labels = height > 74 * u && width > 90 * u;
         float top = 14 * u, bottom = labels ? height - 53 * u : height * 0.8f;
         long at = Math.max(s.start(), Math.min(s.end(), now));
@@ -109,15 +110,17 @@ final class WaveDraw {
         p.setColor(0xFF000000 | WaveShape.mix(own, 0xFFFFFF, 0.82));
         g.drawCircle(x, y, 3.6f * u, p);
 
-        if (labels) labels(c, g, p, s, at, active, width, height, u);
+        if (labels) labels(c, g, p, s, at, active, width, height, u, corner);
     }
 
     /** Ad, altında başlangıç, onun altında bitiş. İçinde olunan ya da sıradaki önce yazılır, ona değen ötekiler yazılmaz. */
-    private static void labels(Context c, Canvas g, Paint p, WaveShape s, long now, int active, float width, float height, float u) {
+    private static void labels(Context c, Canvas g, Paint p, WaveShape s, long now, int active, float width, float height, float u, float corner) {
         String[] name = {"Zirve", "Dip", "Zirve", "Uyku"};
         float font = Math.max(1, Math.min(1.12f, c.getResources().getConfiguration().fontScale));
         p.setTextAlign(Paint.Align.CENTER);
         float[][] used = new float[4][];
+        // En alttaki satırın hizasında köşenin içeri girdiği kadar kenardan uzak dur.
+        float up = corner - 9 * u, side = Math.max(7 * u, up > 0 ? corner - (float) Math.sqrt(corner * corner - up * up) + 3 * u : 0);
         int first = Math.min(3, active / 2);
         for (int k = 0; k < 4; k++) {
             int i = (first + k) % 4, seg = 2 * i + 1;
@@ -131,7 +134,7 @@ final class WaveDraw {
             times.setTextSize(11 * u * font);
             half = Math.max(half, times.measureText("00:00") / 2);
             float mid = (x(s, s.edge[seg], width) + x(s, s.edge[seg + 1], width)) / 2;
-            mid = Math.max(half + 6 * u, Math.min(width - half - 7 * u, mid));
+            mid = Math.max(half + side, Math.min(width - half - side, mid));
             boolean clash = false;
             for (float[] o : used) if (o != null && mid - half < o[1] + 4 * u && mid + half > o[0] - 4 * u) clash = true;
             if (clash) continue;
