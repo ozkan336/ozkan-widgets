@@ -1,0 +1,13 @@
+#!/bin/bash
+O=../out-dev; mkdir -p $O; P=com.ozkan.widgets; S=$P/.wave.WaveActivity
+shot(){ adb exec-out screencap -p > $O/dev-$1.png; }
+adb root; sleep 4; adb wait-for-device; adb shell settings put system time_12_24 24; off=$((15-10#$(date -u +%H))); [ $off -ge 0 ] && Z=Etc/GMT-$off || Z=Etc/GMT+$((-off)); adb shell cmd alarm set-timezone $Z; adb shell setprop persist.sys.timezone $Z; adb shell date
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb shell am start -W -n $S; sleep 4; shot izin; adb shell am force-stop $P
+adb install -r writer/build/outputs/apk/fitbit/debug/writer-fitbit-debug.apk
+for x in SLEEP HEART_RATE RESTING_HEART_RATE HEART_RATE_VARIABILITY STEPS; do adb shell pm grant test.fitbit.writer android.permission.health.WRITE_$x; done
+adb shell am start -W -n test.fitbit.writer/com.ozkan.sleepwriter.Main; sleep 10; adb logcat -d | grep SLEEPTEST
+for x in SLEEP HEALTH_DATA_IN_BACKGROUND; do adb shell pm grant $P android.permission.health.READ_$x; done
+adb shell am start -W -n $S; sleep 10; shot ekran1; adb shell input swipe 500 1900 500 500 500; sleep 2; shot ekran2
+adb shell am broadcast -n $P/.wave.WaveWidgetProvider -a $P.wave.TICK; sleep 1
+echo "== hatalar"; adb logcat -d | grep "FATAL\|SleepHealth" -A8 | head -60

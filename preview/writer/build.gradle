@@ -1,0 +1,6 @@
+plugins { id 'com.android.application' }
+android { namespace 'com.ozkan.sleepwriter'; compileSdk 36
+  defaultConfig { minSdk 34; targetSdk 36; versionCode 1; versionName '1' }
+  flavorDimensions 'who'
+  productFlavors { fitbit { dimension 'who'; applicationId 'test.fitbit.writer' }; healthsync { dimension 'who'; applicationId 'test.healthsync.writer' } }
+  compileOptions { sourceCompatibility 17; targetCompatibility 17 } }

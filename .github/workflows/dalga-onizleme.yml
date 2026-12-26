@@ -1,0 +1,33 @@
+name: Dalga önizleme (geçici)
+on:
+  push:
+    branches: [dalga-onizleme]
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3' }
+      - name: Çiz
+        run: cd preview && gradle testDebugUnitTest --no-daemon > ../log.txt 2>&1; echo "exit $?" >> ../log.txt
+        shell: bash {0}
+      - name: KVM
+        run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Test uygulamaları
+        run: cd preview && gradle :app:assembleDebug :writer:assembleFitbitDebug --no-daemon > ../log-app.txt 2>&1
+      - name: Sanal telefon
+        uses: reactivecircus/android-emulator-runner@v2
+        with: { api-level: 35, target: google_apis, arch: x86_64, profile: pixel_6, working-directory: preview, script: 'bash device.sh > ../log-dev.txt 2>&1' }
+      - name: Sonucu dala yaz
+        if: always()
+        run: |
+          mkdir out && cp log*.txt out/ && (cp out-dev/* out/ || true) && cp -r preview/build/shots/* out/ 2>/dev/null || true
+          cp preview/build/test-results/testDebugUnitTest/*.xml out/ 2>/dev/null || true
+          cd out && git init -q -b dalga-onizleme-cikti && git config user.name ci && git config user.email ci@users.noreply.github.com && git add . && git commit -qm "${{ github.sha }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" dalga-onizleme-cikti
