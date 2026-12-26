@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TimeZone;
 
-/** Gün dalgası: Rise'ın enerji takvimi. Sadece Fitbit uykusundan çıkar. Puan, soru, düğme yok. Düzenler: native/gen_wave_layouts.py */
+/** Gün dalgası: Rise'ın enerji takvimi. Fitbit uykusu ve adımdan çıkar. Puan, soru, düğme yok. Düzenler: native/gen_wave_layouts.py */
 public class WaveWidgetProvider extends AppWidgetProvider {
     private static final String TICK = "com.ozkan.widgets.wave.TICK";
 
@@ -74,7 +74,8 @@ public class WaveWidgetProvider extends AppWidgetProvider {
     static WaveModel.Wave wave(Context c, long now) {
         List<WaveModel.Night> nights = new ArrayList<>();
         for (long[] n : SleepBridge.fitbitNights(c)) nights.add(new WaveModel.Night(n[0], (int) n[1], (int) n[2], (int) n[3]));
-        return WaveModel.of(nights, now, TimeZone.getDefault().getOffset(now), SleepBridge.need(c));
+        int offset = TimeZone.getDefault().getOffset(now);
+        return WaveModel.of(nights, now, offset, SleepBridge.need(c), WaveHealth.rhythm(c, now, offset).lows);
     }
 
     static void updateAll(Context c) {

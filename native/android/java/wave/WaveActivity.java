@@ -18,7 +18,8 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import com.ozkan.widgets.R;
-import com.ozkan.widgets.sleep.SleepBridge;
+
+import java.util.TimeZone;
 
 /** Widget'a dokununca açılır: günün dalgası, altı dilimin saatleri, dün gece. */
 public class WaveActivity extends Activity {
@@ -69,18 +70,18 @@ public class WaveActivity extends Activity {
     private void sync() {
         if (busy) return;
         busy = true;
-        SleepBridge.sync(this, () -> {
+        WaveHealth.sync(this, true, () -> {
             busy = false;
             WaveWidgetProvider.updateAll(this);
             if (!isDestroyed()) draw();
         });
     }
 
-    /** İzinler uyku borcu widget'ıyla ortak: açıksa hiçbir şey sorulmaz. */
+    /** İzinler öteki widget'larla ortak: açıksa hiçbir şey sorulmaz. */
     private void ask() {
         if (Build.VERSION.SDK_INT < 34) return;
         asked = true;
-        if (!has(SLEEP)) requestPermissions(new String[] {SLEEP}, 1);
+        if (!has(SLEEP) || !has(WaveHealth.STEPS)) requestPermissions(has(SLEEP) ? new String[] {WaveHealth.STEPS} : new String[] {SLEEP, WaveHealth.STEPS}, 1);
         else if (!has(BACKGROUND)) requestPermissions(new String[] {BACKGROUND}, 2);
     }
 
@@ -95,7 +96,7 @@ public class WaveActivity extends Activity {
         askedAt = 0;
         if (code == 1 && has(SLEEP) && !has(BACKGROUND)) requestPermissions(new String[] {BACKGROUND}, 2);
         // İki kez reddedilen izni sistem pencere açmadan geri çevirir: o zaman ayar sayfası açılır.
-        else if (!has(code == 1 ? SLEEP : BACKGROUND) && took < 700) manage();
+        else if ((code == 1 ? !has(SLEEP) || !has(WaveHealth.STEPS) : !has(BACKGROUND)) && took < 700) manage();
         draw();
         sync();
     }
@@ -121,12 +122,16 @@ public class WaveActivity extends Activity {
             add(text("Gün dalgası", 17, R.color.sleep_soft, false), 0);
             add(text(allowed ? "Veri yok" : "İzin gerekli", 40, R.color.sleep_ink, true), 4);
             add(text(old ? "Bu widget Android 14 ve üstünde çalışır." : allowed ? "Health Connect'te Fitbit'ten gelen uyku kaydı yok. Google Health'in Health Connect'e yazdığından emin ol."
-                : "Dalga uyku saatlerinden çıkar. Health Connect'te uykuyu okumaya izin ver.", 17, R.color.sleep_soft, false), 8);
+                : "Dalga uykundan ve adımlarından çıkar. Health Connect'te ikisini okumaya izin ver.", 17, R.color.sleep_soft, false), 8);
         } else {
             add(text(WaveText.line(w, now), 17, R.color.sleep_soft, false), 0);
             add(text(WaveText.hero(w, now), 36, R.color.sleep_ink, true), 4);
         }
         if (!old && !allowed) add(button("Uyku iznini aç", v -> again()), 20);
+        else if (!old && !has(WaveHealth.STEPS)) {
+            add(text("Adım izni kapalı: vücut saatin sadece kalkışından tahmin ediliyor.", 15, R.color.sleep_accent, false), 20);
+            add(button("Adım iznini aç", v -> again()), 12);
+        }
         else if (!old && !has(BACKGROUND)) {
             add(text("Arka plan izni kapalı: yeni gece sadece buraya girince okunur.", 15, R.color.sleep_accent, false), 20);
             add(button("Arka plan iznini aç", v -> again()), 12);
@@ -148,7 +153,11 @@ public class WaveActivity extends Activity {
         String slept = w.asleep / 60 + " sa " + w.asleep % 60 + " dk";
         add(text(w.fresh ? "Kalkış " + WaveText.clock(w.wake) + ", uyku " + slept + " (Fitbit). Geç kalkarsan dalga kayar, az uyursan alçalır."
             : "Dün gece Fitbit'ten gelmedi. Dalga her zamanki kalkışına göre çizildi, " + WaveText.clock(w.wake) + ".", 15, R.color.sleep_soft, false), 28);
-        add(text("Uyku saatlerinden çıkan bir tahmin, ölçüm değil. Saatler bir saat kadar oynayabilir.", 13, R.color.sleep_soft, false), 12);
+        WaveClock.Rhythm r = WaveHealth.rhythm(this, now, TimeZone.getDefault().getOffset(now));
+        String source = WaveHealth.prefs(this).getString("source", "");
+        add(text(w.clocked ? "Vücut saatin " + r.days + " günlük adımından hesaplandı" + (source.contains("fitbit") ? " (Fitbit)" : "") + ". Son adım verisi " + (now - r.last > 20 * WaveModel.HOUR ? "bugün gelmedi." : WaveText.clock(Math.min(now, r.last)) + ".")
+            : "Vücut saatin şimdilik sadece kalkışından tahmin ediliyor: adımı olan " + r.days + " gün var, 5 gerekiyor.", 15, R.color.sleep_soft, false), 12);
+        add(text("Uykundan ve adımından çıkan bir tahmin, ölçüm değil. Saatler bir saat kadar oynayabilir.", 13, R.color.sleep_soft, false), 12);
     }
 
     private void again() {

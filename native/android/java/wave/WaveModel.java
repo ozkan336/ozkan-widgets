@@ -7,7 +7,7 @@ import java.util.TreeMap;
 
 /**
  * Günün enerji dalgası, saf Java (Android yok). Rise'ın dilimleri: mahmurluk, sabah zirvesi, öğle dibi, akşam zirvesi, yavaşlama, uyku penceresi.
- * Sadece uyku saatlerinden çıkan bir tahmindir, ölçüm değildir. Puan üretmez: yükseklik sadece çizim içindir.
+ * Fitbit uykusu ve adımlarla yürüyen vücut saatinden (WaveClock) çıkan bir tahmindir, ölçüm değildir. Puan üretmez: yükseklik sadece çizim içindir.
  *
  * Saatlerin dayanağı: mahmurluk ~90 dk (Rise yardım sayfası); zirve kalkıştan 2-4 saat, dip 6-8 saat sonra (yaygın aralıklar);
  * akşam zirvesi melatonin başlamadan önce, melatonin kalkıştan ~14 saat sonra başlar (Burgess ve Eastman); pencere, uyku ihtiyacını dolduran yatış saatidir.
@@ -21,6 +21,8 @@ final class WaveModel {
 
     private static final double PEAK_AT = 3.5, DIP_AT = 7.2, EVENING_AT = 11.3;
     private static final double GROGGY_FOR = 1.5;
+    /** Isı dibi, düzenli 8 saat uyuyanda WaveClock'a göre kalkıştan bu kadar saat önce. Modelden ölçüldü. */
+    static final double LOW_TO_WAKE = 2.3;
 
     static final class Night {
         final long day;            // kalkılan gün
@@ -36,6 +38,7 @@ final class WaveModel {
 
     static final class Wave {
         boolean ready, fresh;      // fresh: bu günün kalkışı ölçüldü, tahmin edilmedi
+        boolean clocked;           // vücut saati adımlardan hesaplandı, sadece kalkıştan değil
         long wake, end;            // çizimin iki ucu
         int asleep;                // bu günün gecesi, dakika; tahminse her zamanki
         /** Dilimlerin başlangıcı, GROGGY'den LATE'e. from[i + 1] aynı zamanda i'nin bitişidir. */
@@ -83,8 +86,8 @@ final class WaveModel {
         return Math.max(lo, Math.min(hi, v));
     }
 
-    /** offset: yerel saat farkı, ms. need: uyku ihtiyacı, dakika. */
-    static Wave of(List<Night> nights, long now, int offset, int need) {
+    /** offset: yerel saat farkı, ms. need: uyku ihtiyacı, dakika. lows: WaveClock'un ısı dipleri, adım yoksa boş. */
+    static Wave of(List<Night> nights, long now, int offset, int need, List<Long> lows) {
         Wave w = new Wave();
         long today = Math.floorDiv(now + offset, DAY);
         TreeMap<Long, Night> all = new TreeMap<>();
@@ -110,10 +113,21 @@ final class WaveModel {
         long midnight = day * DAY - offset;
         w.wake = midnight + (long) (wake * MIN);
 
-        // Vücut saati tek günde tam kaymaz: her zamanki kalkışla bugünkünün ortası, en çok 2 saat.
-        double clock = usualWake / 60 + clamp((wake - usualWake) / 120, -1.5, 2), up = wake / 60;
-        double peak = Math.max(clock + PEAK_AT, up + 2.4), dip = Math.max(clock + DIP_AT, peak + 2.6), evening = Math.max(clock + EVENING_AT, dip + 3);
-        double window = Math.max(clock + 24 - need / 60.0, evening + 2.6);
+        // clock: vücut saatine göre kalkış. Zirve ve dip bu sabahki ısı dibinden, akşam zirvesi ve uyku bu geceki dipten çıkar.
+        // Adım yoksa: vücut saati tek günde tam kaymaz, her zamanki kalkışla bugünkünün ortası, en çok 2 saat.
+        double up = wake / 60, usual = usualWake / 60, clock = usual + clamp((wake - usualWake) / 120, -1.5, 2), later = clock;
+        double[] low = {Double.NaN, Double.NaN};
+        for (long l : lows) {
+            double at = (l - midnight) / (double) HOUR + LOW_TO_WAKE;
+            for (int i = 0; i < 2; i++) if (Math.abs(at - 24 * i - usual) < 8 && !(Math.abs(at - 24 * i - usual) >= Math.abs(low[i] - usual))) low[i] = at - 24 * i;
+        }
+        if (!Double.isNaN(low[0]) && !Double.isNaN(low[1])) {
+            w.clocked = true;
+            clock = clamp(low[0], usual - 3, usual + 3);
+            later = clamp(low[1], usual - 3, usual + 3);
+        }
+        double peak = Math.max(clock + PEAK_AT, up + 2.4), dip = Math.max(clock + DIP_AT, peak + 2.6), evening = Math.max(later + EVENING_AT, dip + 3);
+        double window = Math.max(later + 24 - need / 60.0, evening + 2.6);
         double[] start = {up, up + GROGGY_FOR, peak - 0.9, peak + 1.2, dip - 1.1, dip + 1.1, evening - 1.2, evening + 1.2, window - 0.5, window + 0.5};
         start[2] = Math.max(start[2], start[1]);
         for (int i = 0; i < start.length; i++) w.from[i] = five(midnight, start[i]);

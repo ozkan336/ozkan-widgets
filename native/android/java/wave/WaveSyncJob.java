@@ -9,7 +9,7 @@ import android.content.Context;
 
 import com.ozkan.widgets.sleep.SleepBridge;
 
-/** Yaklaşık 15 dakikada bir yeni gece geldi mi diye bakar. Dalganın ilerlemesi buna bağlı değildir (WaveWidgetProvider.TICK). */
+/** Yaklaşık 15 dakikada bir yeni gece geldi mi diye bakar, saatte bir adımları da okur. Dalganın ilerlemesi buna bağlı değildir (WaveWidgetProvider.TICK). */
 public class WaveSyncJob extends JobService {
     private static final int ID = 7306, NOW = 7307;
 
@@ -45,7 +45,7 @@ public class WaveSyncJob extends JobService {
             WaveWidgetProvider.updateAll(this);
             return false;
         }
-        SleepBridge.sync(this, () -> {
+        WaveHealth.sync(this, false, () -> {
             WaveWidgetProvider.updateAll(this);
             jobFinished(params, false);
         });
