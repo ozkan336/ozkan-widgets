@@ -97,13 +97,13 @@ atlama veya silme.
     - Dil "olabilir" dilidir, yüzde yazılmaz. Nabız ve HRV sebep seçmez, sadece not düşer. Eksik veri "hayır" sayılmaz.
     - Sebep ve kart anahtarlarını (`uykusuz`, `suphe` gibi) değiştirme, eski kayıtlar bozulur.
     - Veri kaynağı (Özkan'ın kararı, 25 Aralık 2026): uyku sadece Fitbit'ten; gece HRV, dinlenik nabız ve gündüz HRV
-      Huawei'den (Health Sync). Huawei'nin olmadığı gün Fitbit'inki kullanılır ama sadece kendi ortalamasıyla kıyaslanır.
+      Huawei'den (Gadgetbridge ya da Health Sync; 26 Aralık 2026'da Gadgetbridge'e geçiyor). Huawei'nin olmadığı gün Fitbit'inki kullanılır ama sadece kendi ortalamasıyla kıyaslanır.
       Stres hiçbir yerden okunmaz.
     - Ekran süresi kabadır (15 dakikada bir "ekran açık mı"): PACKAGE_USAGE_STATS kara listede.
   - **Pil widget'ı native'dir** (`native/android/java/battery/`): Garmin Body Battery benzeri. `BatteryModel` saf Java'dır (düz `javac` ile
     test edilir): son 9 gün 15 dakikalık dilimlerle baştan oynatılır, uyku doldurur, nabız ve hareket boşaltır, her şey Özkan'ın kendi
     ortalamasına göre. Kaynak kararı Özkan'ın (25 Aralık 2026), değiştirme: uyku sadece Fitbit; nabız, dinlenik nabız, gece ve gündüz HRV
-    Huawei (Health Sync); Huawei'nin uyku ve stres verisi alınmaz. Fitbit nabzı/HRV'si sadece Huawei boşsa ve kendi ortalamasıyla.
+    Huawei (Gadgetbridge ya da Health Sync); Huawei'nin uyku ve stres verisi alınmaz. Fitbit nabzı/HRV'si sadece Huawei boşsa ve kendi ortalamasıyla.
     Puan İSTEMEZ: tek girdi "Daha doluyum / Daha boşum" (`fixes`). İzinler "Yorgun musun?" ile ortak. `energy_colors.xml` ve `energy_btn.xml` eski enerji widget'ından kaldı, pil kullanır: silme. 8 düzen, `native/gen_battery_layouts.py`.
   - Honor launcher'ı hücreyi olduğundan ~%10 yüksek bildirir; bildirilen ölçüye göre resim çizen
     widget alttan üstten kesilir. Native layout'ta match_parent + ağırlık + autoSize kullan,

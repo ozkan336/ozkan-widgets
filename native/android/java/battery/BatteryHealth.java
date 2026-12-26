@@ -34,7 +34,7 @@ import java.util.function.Consumer;
 
 /**
  * Pilin verisini Health Connect'ten okur, telefonda saklar. Hiçbir yere göndermez.
- * Kaynaklar (Özkan'ın kararı): uyku sadece Fitbit; nabız, dinlenik nabız ve HRV Huawei (Health Sync).
+ * Kaynaklar (Özkan'ın kararı): uyku sadece Fitbit; nabız, dinlenik nabız ve HRV Huawei (Gadgetbridge ya da Health Sync).
  * Fitbit'in nabzı ve HRV'si ayrı saklanır, sadece Huawei'nin boş olduğu yerde ve kendi ortalamasıyla kullanılır.
  */
 final class BatteryHealth {
@@ -64,9 +64,9 @@ final class BatteryHealth {
         return out;
     }
 
-    /** Kaynağın cihazı; tanınmayan -1. */
+    /** Kaynağın cihazı; tanınmayan -1. Huawei saati Health Connect'e Gadgetbridge (doğrudan Bluetooth) ya da Health Sync (bulut) ile gelir. */
     static int device(String source) {
-        return source.contains("healthsync") || source.contains("huawei") ? BatteryModel.WATCH : source.contains("fitbit") ? BatteryModel.BAND : -1;
+        return source.contains("gadgetbridge") || source.contains("healthsync") || source.contains("huawei") ? BatteryModel.WATCH : source.contains("fitbit") ? BatteryModel.BAND : -1;
     }
 
     /** then ana iş parçacığında bir kez çağrılır. */

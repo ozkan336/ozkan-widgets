@@ -17,7 +17,7 @@ final class BatteryModel {
     private BatteryModel() {}
 
     static final long MIN = 60_000L, HOUR = 60 * MIN, DAY = 24 * HOUR, SLOT = 15 * MIN;
-    static final int WATCH = 0, BAND = 1; // Huawei (Health Sync), Fitbit (Google Health)
+    static final int WATCH = 0, BAND = 1; // Huawei (Gadgetbridge ya da Health Sync), Fitbit (Google Health)
     static final int NORMAL = 0, SLEEP = 1, SPORT = 2, MOVE = 3, TENSE = 4, REST = 5, GUESS = 6;
     static final int BARS = 24, PER_BAR = 4;
     static final double LOW = 5, HIGH = 100;

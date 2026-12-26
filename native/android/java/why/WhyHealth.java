@@ -38,7 +38,7 @@ import java.util.function.Consumer;
 
 /**
  * Nabız, dinlenik nabız, HRV ve adımı Health Connect'ten okur, telefonda saklar. Hiçbir yere göndermez.
- * Kaynak kararı Özkan'ın (25 Aralık 2026): uyku sadece Fitbit'ten; HRV, dinlenik nabız ve nabız Huawei'den (Health Sync).
+ * Kaynak kararı Özkan'ın (25 Aralık 2026): uyku sadece Fitbit'ten; HRV, dinlenik nabız ve nabız Huawei'den (Gadgetbridge ya da Health Sync).
  * Huawei'nin olmadığı gün Fitbit'inki kullanılır ama sadece Fitbit'in kendi ortalamasıyla kıyaslanır. Stres hiçbir yerden okunmaz.
  */
 final class WhyHealth {
@@ -109,9 +109,9 @@ final class WhyHealth {
         return best;
     }
 
-    /** Huawei verisi Health Connect'e Health Sync üzerinden gelir. */
+    /** Huawei verisi Health Connect'e Gadgetbridge (doğrudan Bluetooth) ya da Health Sync (bulut) ile gelir. */
     static boolean huawei(String source) {
-        return source.contains("healthsync") || source.contains("huawei");
+        return source.contains("gadgetbridge") || source.contains("healthsync") || source.contains("huawei");
     }
 
     static boolean fitbit(String source) {
@@ -119,7 +119,7 @@ final class WhyHealth {
     }
 
     static String name(String source) {
-        return fitbit(source) ? "Google Health" : huawei(source) ? "Huawei (Health Sync)" : source;
+        return fitbit(source) ? "Google Health" : huawei(source) ? source.contains("gadgetbridge") ? "Huawei (Gadgetbridge)" : "Huawei (Health Sync)" : source;
     }
 
     /** Nabız sıklığı testi: son 24 saatte kaç ölçüm, kaç saatte var, araları ne kadar. */

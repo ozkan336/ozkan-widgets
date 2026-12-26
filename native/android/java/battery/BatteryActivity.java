@@ -190,7 +190,7 @@ public class BatteryActivity extends Activity {
 
     private void legend() {
         int[][] items = {{R.color.energy_now, 0}, {R.color.energy_peak, 1}, {R.color.energy_dip, 2}, {R.color.energy_past, 3}};
-        String[] names = {"Uyku", "Spor", "Otururken yüksek nabız", "Nabız yok"};
+        String[] names = {"Uyku", "Spor", "Yüksek nabız", "Nabız yok"};
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
         for (int[] i : items) {
