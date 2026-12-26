@@ -7,10 +7,11 @@ import java.util.TreeMap;
 
 /**
  * Günün enerji dalgası, saf Java (Android yok). Rise'ın dilimleri: mahmurluk, sabah zirvesi, öğle dibi, akşam zirvesi, yavaşlama, uyku penceresi.
- * Fitbit uykusu ve adımlarla yürüyen vücut saatinden (WaveClock) çıkan bir tahmindir, ölçüm değildir. Puan üretmez: yükseklik sadece çizim içindir.
+ * Eğri SAFTE'den (WaveSafte) gelir: uyku deposu Fitbit uykusundan, vücut saati adımdan (WaveClock), adım yoksa SAFTE'nin kendi uyku kuralından.
+ * Bir tahmindir, ölçüm değildir. Puan üretmez: yükseklik sadece çizim içindir.
  *
- * Saatlerin dayanağı: mahmurluk ~90 dk (Rise yardım sayfası); zirve kalkıştan 2-4 saat, dip 6-8 saat sonra (yaygın aralıklar);
- * akşam zirvesi melatonin başlamadan önce, melatonin kalkıştan ~14 saat sonra başlar (Burgess ve Eastman); pencere, uyku ihtiyacını dolduran yatış saatidir.
+ * Zirve ve dip eğrinin kendi tepeleri; dilimin sınırı EDGE ve DIP_EDGE ile çizilir. Mahmurluk Rise'daki gibi 90 dakika.
+ * Geç kalkınca sabah zirvesi uykuda kalmış olabilir: o dilim boş kalır (Rise da böyle yapar).
  */
 final class WaveModel {
     private WaveModel() {}
@@ -19,10 +20,10 @@ final class WaveModel {
     /** Dilimler, gün sırasıyla. RISING ve FALLING ara geçişlerdir, listede gösterilmez. */
     static final int GROGGY = 0, RISING = 1, PEAK = 2, FALLING = 3, DIP = 4, RECOVER = 5, EVENING = 6, WIND = 7, WINDOW = 8, LATE = 9;
 
-    private static final double PEAK_AT = 3.5, DIP_AT = 7.2, EVENING_AT = 11.3;
-    private static final double GROGGY_FOR = 1.5;
-    /** Isı dibi, düzenli 8 saat uyuyanda WaveClock'a göre kalkıştan bu kadar saat önce. Modelden ölçüldü. */
-    static final double LOW_TO_WAKE = 2.3;
+    /** Dilimin sınırı: tepe ile dip arasındaki farkın bu kadarı içinde kalan kısım. Zirve geniş, dip dar. */
+    private static final double EDGE = 0.3, DIP_EDGE = 0.2;
+    /** Uyku penceresinin ortası, akrofazdan bu kadar saat sonra: düzenli 8 saat uyuyanın yatış saatidir. */
+    private static final double TOP_TO_BED = 5;
 
     static final class Night {
         final long day;            // kalkılan gün
@@ -43,10 +44,9 @@ final class WaveModel {
         int asleep;                // bu günün gecesi, dakika; tahminse her zamanki
         /** Dilimlerin başlangıcı, GROGGY'den LATE'e. from[i + 1] aynı zamanda i'nin bitişidir. */
         final long[] from = new long[10];
-        long peak, dip, evening;   // tepe ve dibin tam yeri
-        double height = 1;         // az uyuyunca bütün dalga alçalır
-        private final long[] at = new long[8];
-        private final double[] level = new double[8];
+        long peak, dip, evening;   // tepe ve dibin tam yeri, o dilim yoksa 0
+        double[] effect = {0};     // SAFTE eğrisi, kalkıştan başlayarak 5 dakikada bir
+        double low, high;          // eğrinin günlük uçları
 
         int phase(long now) {
             int p = GROGGY;
@@ -54,24 +54,18 @@ final class WaveModel {
             return p;
         }
 
-        /** 0..1. Noktalardan geçen, aralarda taşmayan yumuşak eğri (monoton kübik): tepeler ve dip tam yerinde kalır. */
-        double level(long now) {
-            int n = at.length;
-            if (now <= at[0]) return level[0] * height;
-            if (now >= at[n - 1]) return level[n - 1] * height;
-            int i = 0;
-            while (now > at[i + 1]) i++;
-            double h = at[i + 1] - at[i], x = (now - at[i]) / h, a = slope(i) * h, b = slope(i + 1) * h, rise = level[i + 1] - level[i];
-            return (level[i] + x * (a + x * (3 * rise - 2 * a - b + x * (a + b - 2 * rise)))) * height;
+        boolean has(int phase) {
+            return from[phase + 1] > from[phase];
         }
 
-        private double slope(int i) {
-            int n = at.length;
-            if (i == 0 || i == n - 1) return 0;
-            double h0 = at[i] - at[i - 1], h1 = at[i + 1] - at[i], d0 = (level[i] - level[i - 1]) / h0, d1 = (level[i + 1] - level[i]) / h1;
-            if (d0 * d1 <= 0) return 0;
-            double w0 = 2 * h1 + h0, w1 = h1 + 2 * h0;
-            return (w0 + w1) / (w0 / d0 + w1 / d1);
+        /** 0..1, çizim için. Az uyuyunca bütün dalga alçalır. */
+        double level(long now) {
+            double at = Math.max(0, Math.min(effect.length - 1, (now - wake) / (double) (WaveSafte.STEP * MIN)));
+            int i = (int) Math.min(effect.length - 2, at);
+            double e = i < 0 ? effect[0] : effect[i] + (effect[i + 1] - effect[i]) * (at - i);
+            // Karesi alınır: dip gözle seçilsin. Tepelerin ve dibin yerini değiştirmez, sayı olarak hiçbir yerde gösterilmez.
+            double part = clamp((e - low) / Math.max(1, high - low), 0, 1);
+            return (0.05 + 0.92 * part * part) * clamp(1 - (96 - high) * 0.025, 0.6, 1);
         }
     }
 
@@ -86,8 +80,8 @@ final class WaveModel {
         return Math.max(lo, Math.min(hi, v));
     }
 
-    /** offset: yerel saat farkı, ms. need: uyku ihtiyacı, dakika. lows: WaveClock'un ısı dipleri, adım yoksa boş. */
-    static Wave of(List<Night> nights, long now, int offset, int need, List<Long> lows) {
+    /** offset: yerel saat farkı, ms. lows: WaveClock'un ısı dipleri, adım yoksa boş. */
+    static Wave of(List<Night> nights, long now, int offset, List<Long> lows) {
         Wave w = new Wave();
         long today = Math.floorDiv(now + offset, DAY);
         TreeMap<Long, Night> all = new TreeMap<>();
@@ -102,61 +96,108 @@ final class WaveModel {
             lengths.add(n.asleep);
         }
         double usualWake = median(wakes);
+        int usualAsleep = (int) Math.round(median(lengths));
 
         // Bugünün gecesi gelmediyse: her zamanki kalkışa yarım saat geçene kadar dün sürüyor demektir, sonra her zamanki kalkış varsayılır.
         long day = today;
         if (!all.containsKey(today) && now < today * DAY - offset + (long) ((usualWake + 30) * MIN)) day = today - 1;
-        Night night = all.get(day);
-        w.fresh = night != null;
-        double wake = night != null ? night.wake : usualWake;
-        w.asleep = night != null ? night.asleep : (int) Math.round(median(lengths));
-        long midnight = day * DAY - offset;
-        w.wake = midnight + (long) (wake * MIN);
+        w.fresh = all.containsKey(day);
 
-        // clock: vücut saatine göre kalkış. Zirve ve dip bu sabahki ısı dibinden, akşam zirvesi ve uyku bu geceki dipten çıkar.
-        // Adım yoksa: vücut saati tek günde tam kaymaz, her zamanki kalkışla bugünkünün ortası, en çok 2 saat.
-        double up = wake / 60, usual = usualWake / 60, clock = usual + clamp((wake - usualWake) / 120, -1.5, 2), later = clock;
-        double[] low = {Double.NaN, Double.NaN};
-        for (long l : lows) {
-            double at = (l - midnight) / (double) HOUR + LOW_TO_WAKE;
-            for (int i = 0; i < 2; i++) if (Math.abs(at - 24 * i - usual) < 8 && !(Math.abs(at - 24 * i - usual) >= Math.abs(low[i] - usual))) low[i] = at - 24 * i;
+        // Üç hafta: eksik geceler ve verinin öncesi her zamanki gece sayılır.
+        List<WaveSafte.Sleep> sleeps = new ArrayList<>();
+        for (long d = day - 21; d <= day; d++) {
+            Night n = all.get(d);
+            if (n == null) n = new Night(d, usualAsleep, (int) Math.round(usualWake), 30);
+            long wake = d * DAY - offset + n.wake * MIN, bed = wake - (n.asleep + n.awake) * MIN;
+            if (!sleeps.isEmpty()) bed = Math.max(bed, sleeps.get(sleeps.size() - 1).wake + HOUR);
+            if (bed < wake) sleeps.add(new WaveSafte.Sleep(bed, wake, n.asleep / (double) Math.max(1, n.asleep + n.awake)));
+            w.asleep = n.asleep;
         }
-        if (!Double.isNaN(low[0]) && !Double.isNaN(low[1])) {
-            w.clocked = true;
-            clock = clamp(low[0], usual - 3, usual + 3);
-            later = clamp(low[1], usual - 3, usual + 3);
-        }
-        double peak = Math.max(clock + PEAK_AT, up + 2.4), dip = Math.max(clock + DIP_AT, peak + 2.6), evening = Math.max(later + EVENING_AT, dip + 3);
-        double window = Math.max(later + 24 - need / 60.0, evening + 2.6);
-        double[] start = {up, up + GROGGY_FOR, peak - 0.9, peak + 1.2, dip - 1.1, dip + 1.1, evening - 1.2, evening + 1.2, window - 0.5, window + 0.5};
-        start[2] = Math.max(start[2], start[1]);
-        for (int i = 0; i < start.length; i++) w.from[i] = five(midnight, start[i]);
-        w.from[0] = w.wake;
-        w.peak = five(midnight, peak);
-        w.dip = five(midnight, dip);
-        w.evening = five(midnight, evening);
-        w.end = w.from[LATE] + HOUR;
+        w.wake = sleeps.get(sleeps.size() - 1).wake;
 
-        // Son gece yarıdan çok, önceki altı gece kalanı kadar etkiler.
-        double before = 0;
-        int count = 0;
-        for (Night n : all.headMap(day, false).descendingMap().values()) {
-            if (count == 6) break;
-            before += n.asleep;
-            count++;
-        }
-        double slept = count == 0 ? w.asleep : 0.6 * w.asleep + 0.4 * before / count;
-        w.height = clamp(0.5 + 0.5 * slept / need, 0.6, 1);
-
-        long[] at = {w.wake, w.from[RISING], w.peak, w.dip, w.evening, w.from[WINDOW], w.from[LATE], w.from[LATE] + 3 * HOUR};
-        double[] level = {0.14, 0.62, 0.96, 0.5, 0.9, 0.36, 0.22, 0.04};
-        System.arraycopy(at, 0, w.at, 0, at.length);
-        System.arraycopy(level, 0, w.level, 0, level.length);
+        List<Long> tops = tops(sleeps, lows, w);
+        long top = 0;
+        for (long t : tops) if (t > w.wake - 6 * HOUR && top == 0) top = t;
+        long window = top + (long) (TOP_TO_BED * HOUR);
+        w.effect = WaveSafte.run(sleeps, tops, Math.max(window + 2 * HOUR, w.wake + 4 * HOUR));
+        slice(w, window);
         return w;
     }
 
+    /** Akrofazlar. Adım saati varsa o, uyku kuralından en çok 3 saat uzaklaşabilir. */
+    private static List<Long> tops(List<WaveSafte.Sleep> sleeps, List<Long> lows, Wave w) {
+        List<Long> own = WaveSafte.topsFromSleep(sleeps), out = new ArrayList<>();
+        for (long t : own) {
+            long best = Long.MAX_VALUE;
+            for (long l : lows) {
+                long at = l + (long) (WaveSafte.LOW_TO_TOP * HOUR);
+                if (Math.abs(at - t) < 9 * HOUR && Math.abs(at - t) < Math.abs(best - t)) best = at;
+            }
+            w.clocked = best != Long.MAX_VALUE;
+            out.add(w.clocked ? Math.max(t - 3 * HOUR, Math.min(t + 3 * HOUR, best)) : t);
+        }
+        // Yarınki: adım saatinin tahmini, yoksa aynı saat.
+        long last = out.get(out.size() - 1), next = last + DAY;
+        for (long l : lows) {
+            long at = l + (long) (WaveSafte.LOW_TO_TOP * HOUR);
+            if (w.clocked && Math.abs(at - last - DAY) < 3 * HOUR) next = at;
+        }
+        out.add(next);
+        return out;
+    }
+
+    /** Eğriyi Rise'ın dilimlerine böler. */
+    private static void slice(Wave w, long window) {
+        double[] e = w.effect;
+        int bed = (int) Math.min(e.length - 1, Math.max(1, (window - w.wake) / (WaveSafte.STEP * MIN)));
+        // Akşam zirvesi son tepedir; ondan önceki en derin çukur dip, çukurdan önceki tepe sabah zirvesi.
+        int evening = 0, dip = -1, peak = -1;
+        for (int i = 1; i < bed; i++) if (e[i] >= e[i - 1] && e[i] > e[i + 1]) evening = i;
+        for (int i = 1; i < evening; i++) if (e[i] <= e[i - 1] && e[i] < e[i + 1] && (dip < 0 || e[i] < e[dip])) dip = i;
+        if (dip > 0) for (int i = 1; i < dip; i++) if (e[i] >= e[i - 1] && e[i] > e[i + 1] && (peak < 0 || e[i] > e[peak])) peak = i;
+        if (peak < 0 || e[peak] - e[dip] < 0.2) peak = dip = -1;
+
+        int groggy = 90 / WaveSafte.STEP;
+        int[] at = new int[10];
+        if (peak > 0) {
+            double top = e[peak] - EDGE * (e[peak] - e[dip]), bottom = e[dip] + DIP_EDGE * (Math.min(e[peak], e[evening]) - e[dip]);
+            at[PEAK] = Math.max(groggy, edge(e, peak, -1, top, true));
+            at[FALLING] = Math.max(at[PEAK], edge(e, peak, 1, top, true));
+            at[DIP] = Math.max(at[FALLING], edge(e, dip, -1, bottom, false));
+            at[RECOVER] = Math.max(at[DIP], edge(e, dip, 1, bottom, false));
+        } else {
+            at[PEAK] = at[FALLING] = at[DIP] = at[RECOVER] = groggy;
+        }
+        double drop = dip > 0 ? EDGE * (e[evening] - e[dip]) : 1;
+        at[RISING] = groggy;
+        at[EVENING] = Math.max(at[RECOVER], edge(e, evening, -1, e[evening] - drop, true));
+        at[WIND] = Math.max(at[EVENING], edge(e, evening, 1, e[evening] - drop, true));
+        int half = 30 / WaveSafte.STEP;
+        at[WINDOW] = Math.max(at[WIND], bed - half);
+        at[LATE] = at[WINDOW] + 2 * half;
+        for (int i = 0; i < at.length; i++) w.from[i] = five(w.wake + at[i] * (long) WaveSafte.STEP * MIN);
+        w.from[GROGGY] = w.wake;
+        w.peak = w.has(PEAK) ? w.wake + Math.max(peak, at[PEAK]) * (long) WaveSafte.STEP * MIN : 0;
+        w.dip = w.has(DIP) ? w.wake + dip * (long) WaveSafte.STEP * MIN : 0;
+        w.evening = w.has(EVENING) ? w.wake + Math.max(evening, at[EVENING]) * (long) WaveSafte.STEP * MIN : 0;
+        w.end = w.from[LATE] + HOUR;
+        w.low = Double.MAX_VALUE;
+        w.high = -Double.MAX_VALUE;
+        for (int i = 0; i < e.length && w.wake + i * (long) WaveSafte.STEP * MIN <= w.end; i++) {
+            w.low = Math.min(w.low, e[i]);
+            w.high = Math.max(w.high, e[i]);
+        }
+    }
+
+    /** at'ten yön boyunca eğri sınırı geçene kadar yürür. */
+    private static int edge(double[] e, int at, int way, double limit, boolean above) {
+        int i = at;
+        while (i + way >= 0 && i + way < e.length && (above ? e[i + way] >= limit : e[i + way] <= limit)) i += way;
+        return i;
+    }
+
     /** Beş dakikaya yuvarlar: tahmin dakikası dakikasına bilinmez. */
-    private static long five(long midnight, double hour) {
-        return midnight + Math.round(hour * 12) * 5 * MIN;
+    private static long five(long at) {
+        return Math.round(at / (5.0 * MIN)) * 5 * MIN;
     }
 }

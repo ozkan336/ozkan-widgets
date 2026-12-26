@@ -75,7 +75,7 @@ public class WaveWidgetProvider extends AppWidgetProvider {
         List<WaveModel.Night> nights = new ArrayList<>();
         for (long[] n : SleepBridge.fitbitNights(c)) nights.add(new WaveModel.Night(n[0], (int) n[1], (int) n[2], (int) n[3]));
         int offset = TimeZone.getDefault().getOffset(now);
-        return WaveModel.of(nights, now, offset, SleepBridge.need(c), WaveHealth.rhythm(c, now, offset).lows);
+        return WaveModel.of(nights, now, offset, WaveHealth.rhythm(c, now, offset).lows);
     }
 
     static void updateAll(Context c) {

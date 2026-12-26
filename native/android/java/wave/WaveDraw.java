@@ -86,10 +86,11 @@ final class WaveDraw {
         long[] when = {w.from[WaveModel.PEAK], w.from[WaveModel.DIP], w.from[WaveModel.EVENING], w.from[WaveModel.WINDOW]}, spot = {w.peak, w.dip, w.evening, when[3]};
         String[] name = {WaveText.NAME[1], WaveText.NAME[2], WaveText.NAME[3], WaveText.NAME[5]};
         int next = 0;
-        while (next < 3 && when[next] <= now) next++;
+        while (next < 3 && (when[next] <= now || spot[next] == 0)) next++;
         float[][] used = new float[4][];
         for (int k = 0; k < 4; k++) {
             int i = (next + k) % 4;
+            if (spot[i] == 0) continue;
             boolean bright = i == next && when[i] > now, gone = spot[i] <= now;
             p.setTextSize(text);
             p.setTypeface(bright ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
