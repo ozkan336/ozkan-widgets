@@ -50,7 +50,7 @@ final class WaveDraw {
         area.close();
 
         // Uyku penceresi: arkada soluk bir şerit.
-        p.setColor(alpha(accent, 0.2f));
+        p.setColor(alpha(soft, 0.16f));
         g.drawRoundRect(x(w, w.from[WaveModel.WINDOW], width, side), top, x(w, w.from[WaveModel.LATE], width, side), bottom, 4 * d, 4 * d, p);
 
         for (int part = 0; part < 2; part++) {
