@@ -5,11 +5,15 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Canvas;
+import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
+import android.text.Layout;
+import android.text.StaticLayout;
+import android.text.TextPaint;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
@@ -41,7 +45,7 @@ public class WaveActivity extends Activity {
         page.setPadding(dp(24), dp(24), dp(24), dp(24));
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
-        scroll.setBackgroundColor(getColor(R.color.sleep_ground));
+        scroll.setBackgroundColor(0xFF000000 | WaveShape.GROUND);
         scroll.addView(page);
         if (Build.VERSION.SDK_INT >= 30) {
             scroll.setOnApplyWindowInsetsListener((v, insets) -> {
@@ -124,8 +128,7 @@ public class WaveActivity extends Activity {
             add(text(old ? "Bu widget Android 14 ve üstünde çalışır." : allowed ? "Health Connect'te Fitbit'ten gelen uyku kaydı yok. Google Health'in Health Connect'e yazdığından emin ol."
                 : "Dalga uykundan ve adımlarından çıkar. Health Connect'te ikisini okumaya izin ver.", 17, R.color.sleep_soft, false), 8);
         } else {
-            add(text(WaveText.line(w, now), 17, R.color.sleep_soft, false), 0);
-            add(text(WaveText.hero(w, now), 36, R.color.sleep_ink, true), 4);
+            page.addView(new Top(this, w, now, page.getPaddingLeft(), page.getPaddingTop(), page.getPaddingRight()), new LinearLayout.LayoutParams(-1, dp(330)));
         }
         if (!old && !allowed) add(button("Uyku iznini aç", v -> again()), 20);
         else if (!old && !has(WaveHealth.STEPS)) {
@@ -138,14 +141,10 @@ public class WaveActivity extends Activity {
         }
         if (!w.ready) return;
 
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, dp(230));
-        p.topMargin = dp(20);
-        page.addView(new Chart(this, w, now), p);
-
         int phase = w.phase(now);
         for (int i = 0; i < WaveText.NAME.length; i++) {
             boolean on = WaveText.PHASE[i] == phase;
-            int color = on ? R.color.sleep_accent : R.color.sleep_ink;
+            int color = on ? 0xFF000000 | new WaveShape(w).color(WaveShape.LINE, now) : getColor(R.color.sleep_ink);
             row(WaveText.NAME[i], WaveText.span(w, WaveText.PHASE[i]), color, i == 0 ? 24 : 16);
             if (w.has(WaveText.PHASE[i])) add(text(TIP[i], 14, R.color.sleep_soft, false), 2);
         }
@@ -167,8 +166,11 @@ public class WaveActivity extends Activity {
 
     private void row(String name, String value, int color, int top) {
         LinearLayout row = new LinearLayout(this);
-        row.addView(text(name, 17, color, true), new LinearLayout.LayoutParams(0, -2, 1));
-        TextView v = text(value, 17, color, false);
+        TextView n = text(name, 17, R.color.sleep_ink, true);
+        n.setTextColor(color);
+        row.addView(n, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView v = text(value, 17, R.color.sleep_ink, false);
+        v.setTextColor(color);
         v.setPadding(dp(12), 0, 0, 0);
         row.addView(v);
         add(row, top);
@@ -205,20 +207,62 @@ public class WaveActivity extends Activity {
         return Math.round(v * getResources().getDisplayMetrics().density);
     }
 
-    private static final class Chart extends View {
-        private final WaveModel.Wave w;
+    /** Widget'ın büyük hali: ışık ekranın köşesinden gelir, dalga iki kenara kadar uzanır. Sayfanın iç boşluğundan dışarı taşar. */
+    private static final class Top extends View {
+        private final WaveShape s;
+        private final String line;
+        private final CharSequence hero;
         private final long now;
+        private final int left, top, right;
 
-        Chart(Context c, WaveModel.Wave w, long now) {
+        Top(Context c, WaveModel.Wave w, long now, int left, int top, int right) {
             super(c);
-            this.w = w;
             this.now = now;
-            setContentDescription(WaveText.spoken(w));
+            this.left = left;
+            this.top = top;
+            this.right = right;
+            s = new WaveShape(w);
+            line = WaveText.line(w, now);
+            hero = WaveWidgetProvider.units(WaveText.hero(w, now));
+            setContentDescription(line + ", " + hero + ". " + WaveText.spoken(w));
+        }
+
+        @Override
+        protected void onAttachedToWindow() {
+            super.onAttachedToWindow();
+            ((android.view.ViewGroup) getParent()).setClipToPadding(false);
+            ((android.view.ViewGroup) getParent()).setClipChildren(false);
         }
 
         @Override
         protected void onDraw(Canvas g) {
-            WaveDraw.draw(getContext(), g, getWidth(), getHeight(), getResources().getDisplayMetrics().density, w, now, 13);
+            float d = getResources().getDisplayMetrics().density, width = getWidth() + left + right, u = d * WaveDraw.unit(width / d);
+            g.save();
+            g.translate(-left, 0);
+            android.graphics.Path all = new android.graphics.Path();
+            all.addRect(0, -top, width, getHeight(), android.graphics.Path.Direction.CW);
+            g.save();
+            g.translate(0, -top);
+            all.offset(0, top);
+            WaveDraw.glow(g, all, width * 1.15f, u, s, now);
+            g.restore();
+            float high = 190 * d;
+            g.translate(0, getHeight() - high);
+            WaveDraw.chart(getContext(), g, width, high, u, s, now);
+            g.restore();
+
+            TextPaint p = new TextPaint(TextPaint.ANTI_ALIAS_FLAG);
+            p.setColor(0xFFFFFFFF);
+            float sp = getResources().getDisplayMetrics().scaledDensity;
+            p.setTextSize(17 * sp);
+            p.setTextAlign(Paint.Align.RIGHT);
+            g.drawText(line, getWidth(), 22 * sp, p);
+            p.setTextAlign(Paint.Align.LEFT);
+            p.setTextSize(40 * sp);
+            p.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+            StaticLayout l = StaticLayout.Builder.obtain(hero, 0, hero.length(), p, getWidth()).setAlignment(Layout.Alignment.ALIGN_OPPOSITE).setMaxLines(1).build();
+            g.translate(0, 30 * sp);
+            l.draw(g);
         }
     }
 }

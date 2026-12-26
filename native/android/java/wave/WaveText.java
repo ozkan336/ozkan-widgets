@@ -13,23 +13,34 @@ final class WaveText {
     static final String[] NAME = {"Mahmurluk", "Zirve", "Dip", "2. zirve", "Yavaşlama", "Uyku"};
     static final int[] PHASE = {WaveModel.GROGGY, WaveModel.PEAK, WaveModel.DIP, WaveModel.EVENING, WaveModel.WIND, WaveModel.WINDOW};
 
-    /** Üstteki küçük satır: şu an neredesin. */
+    /** Üstteki küçük satır: neredesin ya da neye kaldı. */
     static String line(WaveModel.Wave w, long now) {
-        String[] s = {"Mahmurluk", "Yükseliyorsun", "Zirvedesin", "Düşüyorsun", "Dip saatin", "Toparlıyorsun", "2. zirvedesin", "Yavaşlıyorsun", "Uyku saatin", "Uyku saatin geçti"};
-        return s[w.phase(now)] + (w.fresh ? "" : ", tahmini");
+        return where(w, now) + (w.fresh ? "" : ", tahmini");
     }
 
-    /** Büyük yazı: sıradaki dönüşe ne kadar var. */
+    private static String where(WaveModel.Wave w, long now) {
+        int p = w.phase(now);
+        if (p == WaveModel.PEAK || p == WaveModel.EVENING) return "Zirvedesin";
+        if (p == WaveModel.DIP) return "Diptesin";
+        if (p == WaveModel.WINDOW) return "Uyku saatin";
+        if (p == WaveModel.LATE) return "Uyku saatin geçti";
+        int next = next(w, now);
+        return next == WaveModel.DIP ? "Dibe kalan" : next == WaveModel.WINDOW ? "Uykuya kalan" : "Zirveye kalan";
+    }
+
+    /** Büyük yazı: dilimin bitmesine ya da sıradakine kalan süre. */
     static String hero(WaveModel.Wave w, long now) {
         int p = w.phase(now);
         if (p == WaveModel.WINDOW) return "Yatma vakti";
         if (p == WaveModel.LATE) return "Yat artık";
         if (p == WaveModel.PEAK || p == WaveModel.DIP || p == WaveModel.EVENING) return left(w.from[p + 1] - now) + " daha";
-        // Olmayan dilim atlanır: geç kalkınca sabah zirvesi uykuda kalmış olabilir.
-        int[] next = {WaveModel.PEAK, WaveModel.DIP, WaveModel.EVENING};
-        String[] to = {"Zirveye ", "Dibe ", "Zirveye "};
-        for (int i = 0; i < next.length; i++) if (w.has(next[i]) && w.from[next[i]] > now) return to[i] + left(w.from[next[i]] - now);
-        return "Uykuya " + left(w.from[WaveModel.WINDOW] - now);
+        return left(w.from[next(w, now)] - now);
+    }
+
+    /** Sıradaki dilim. Olmayan atlanır: geç kalkınca sabah zirvesi uykuda kalmış olabilir. */
+    private static int next(WaveModel.Wave w, long now) {
+        for (int p : new int[] {WaveModel.PEAK, WaveModel.DIP, WaveModel.EVENING}) if (w.has(p) && w.from[p] > now) return p;
+        return WaveModel.WINDOW;
     }
 
     /** Beş dakikaya yukarı yuvarlar: widget da beş dakikada bir yenilenir. */

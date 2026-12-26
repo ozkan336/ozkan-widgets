@@ -9,7 +9,11 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.RelativeSizeSpan;
 import android.util.SizeF;
+import android.util.TypedValue;
 import android.widget.RemoteViews;
 
 import com.ozkan.widgets.R;
@@ -28,9 +32,11 @@ public class WaveWidgetProvider extends AppWidgetProvider {
     static final int MINI = 0, FLAT = 1, SQUARE = 2, WIDE = 3, LARGE = 4;
     static final int[] LAYOUT = {R.layout.wave_mini, R.layout.wave_flat, R.layout.wave_square, R.layout.wave_wide, R.layout.wave_large};
     /** Düzenin seçildiği en küçük hücre, dp. */
-    static final float[][] FROM = {{40, 40}, {220, 40}, {100, 100}, {220, 140}, {240, 270}};
-    private static final int[] ROW = {R.id.wave_row_0, R.id.wave_row_1, R.id.wave_row_2, R.id.wave_row_3, R.id.wave_row_4, R.id.wave_row_5};
-    private static final int[] ROW_TIME = {R.id.wave_time_0, R.id.wave_time_1, R.id.wave_time_2, R.id.wave_time_3, R.id.wave_time_4, R.id.wave_time_5};
+    static final float[][] FROM = {{40, 40}, {220, 70}, {100, 100}, {220, 140}, {240, 270}};
+    /** Üstteki yazıların yüksekliği, gen_wave_layouts.py ile aynı. Dalga kalan yeri alır, alta yaslıdır. */
+    private static final float[] HEAD = {0, 46, 54, 58, 84};
+    /** Honor launcher'ı hücreyi ~%10 yüksek bildirir: dalga bildirilenin bu kadarına sığar, yoksa yazının üstüne biner. */
+    private static final float TRUE_HEIGHT = 0.89f;
 
     @Override
     public void onEnabled(Context c) {
@@ -131,38 +137,34 @@ public class WaveWidgetProvider extends AppWidgetProvider {
         RemoteViews v = new RemoteViews(c.getPackageName(), LAYOUT[size]);
         boolean allowed = SleepBridge.canRead(c);
         v.setTextViewText(R.id.wave_line, w.ready ? WaveText.line(w, now) : allowed ? "Fitbit uykusu yok" : "Uyku izni kapalı");
-        v.setTextViewText(R.id.wave_hero, w.ready ? WaveText.hero(w, now) : allowed ? "Veri bekliyor" : "Dokun ve aç");
-        if (size != MINI) {
-            if (w.ready) {
-                float[] box = box(size, cell);
-                v.setImageViewBitmap(R.id.wave_chart, WaveDraw.bitmap(c, w, now, box[0], box[1]));
+        v.setTextViewText(R.id.wave_hero, w.ready ? units(WaveText.hero(w, now)) : allowed ? "Veri bekliyor" : "Dokun ve aç");
+        if (w.ready) {
+            WaveShape s = new WaveShape(w);
+            float corner = c.getResources().getDimension(R.dimen.sleep_corner) / c.getResources().getDisplayMetrics().density;
+            v.setImageViewBitmap(R.id.wave_glow, WaveDraw.glow(c, s, now, cell[0], cell[1], corner + 1));
+            if (size != MINI) {
+                float high = Math.max(22, Math.min(cell[1] * 0.68f, cell[1] * TRUE_HEIGHT - HEAD[size]));
+                if (Build.VERSION.SDK_INT >= 31) v.setViewLayoutHeight(R.id.wave_chart, high, TypedValue.COMPLEX_UNIT_DIP);
+                else high = 90;
+                v.setImageViewBitmap(R.id.wave_chart, WaveDraw.chart(c, w, s, now, cell[0], high, corner));
                 v.setContentDescription(R.id.wave_chart, WaveText.spoken(w));
-            } else {
-                v.setImageViewResource(R.id.wave_chart, R.drawable.wave_empty);
-            }
-        }
-        if (size == LARGE) {
-            int phase = w.ready ? w.phase(now) : -1;
-            for (int i = 0; i < ROW.length; i++) {
-                int color = c.getColor(WaveText.PHASE[i] == phase ? R.color.sleep_accent : R.color.sleep_ink);
-                v.setTextViewText(ROW[i], WaveText.NAME[i]);
-                v.setTextViewText(ROW_TIME[i], w.ready ? WaveText.span(w, WaveText.PHASE[i]) : "");
-                v.setTextColor(ROW[i], color);
-                v.setTextColor(ROW_TIME[i], color);
             }
         }
         v.setOnClickPendingIntent(android.R.id.background, PendingIntent.getActivity(c, 750, new Intent(c, WaveActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
         return v;
     }
 
-    /** Dalga kutusunun ölçüsü, gen_wave_layouts.py'deki paylarla aynı. Küçük fark fitXY ile kapanır. */
-    private static float[] box(int size, float[] cell) {
-        float w = cell[0], h = cell[1];
-        switch (size) {
-            case FLAT: return new float[] {Math.max(40, (w - 44) * 0.5f), Math.max(20, h - 16)};
-            case SQUARE: return new float[] {Math.max(40, w - 28), Math.max(20, h - 24 - 18 - 30 - 6)};
-            case WIDE: return new float[] {Math.max(40, w - 32), Math.max(20, h - 24 - 18 - 32 - 6)};
-            default: return new float[] {Math.max(40, w - 40), Math.max(20, (h - 36 - 20 - 40 - 20) * 0.5f)};
+    /** "1 sa 35 dk daha": sayılar büyük, birimler küçük. */
+    static CharSequence units(String text) {
+        if (!Character.isDigit(text.charAt(0))) return text;
+        SpannableString out = new SpannableString(text);
+        int from = 0;
+        for (String word : text.split(" ")) {
+            int to = from + word.length();
+            if (!Character.isDigit(word.charAt(0))) out.setSpan(new RelativeSizeSpan(0.54f), from, to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            if (from > 0) out.setSpan(new RelativeSizeSpan(0.6f), from - 1, from, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            from = to + 1;
         }
+        return out;
     }
 }
