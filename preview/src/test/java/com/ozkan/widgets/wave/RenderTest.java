@@ -21,7 +21,7 @@ import org.robolectric.annotation.*;
 @Config(sdk = 35, qualifiers = "w411dp-h891dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class RenderTest {
-    static final int[][] CELLS = {{130, 60}, {179, 90}, {250, 60}, {374, 90}, {130, 110}, {179, 125}, {130, 160}, {179, 204}, {250, 100}, {374, 130}, {250, 170}, {346, 181}, {374, 204}, {130, 310}, {179, 419}, {250, 340}, {374, 419}, {412, 560}};
+    static final int[][] CELLS = {{315, 165}, {130, 60}, {179, 90}, {250, 60}, {374, 90}, {130, 110}, {179, 125}, {130, 160}, {179, 204}, {250, 100}, {374, 130}, {250, 170}, {346, 181}, {374, 204}, {130, 310}, {179, 419}, {250, 340}, {374, 419}, {412, 560}};
     static long NOW;
     static final long D = LocalDate.of(2026, 12, 25).toEpochDay();
     static final int OFF = 3 * 3600000;
