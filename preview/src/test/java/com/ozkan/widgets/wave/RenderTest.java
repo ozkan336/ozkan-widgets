@@ -31,7 +31,7 @@ public class RenderTest {
         NOW = D * WaveModel.DAY - OFF + (long) (hour * 3600000);
         List<WaveModel.Night> l = new ArrayList<>();
         if (asleep > 0) for (int i = today ? 0 : 1; i < 14; i++) l.add(i == 0 ? new WaveModel.Night(D, asleep, wake, 30) : new WaveModel.Night(D - i, 430, 510 + (i % 5 - 2) * 15, 30));
-        return WaveModel.of(l, NOW, OFF, 480, new ArrayList<>());
+        return WaveModel.of(l, NOW, OFF, new ArrayList<>());
     }
 
     View render(Context c, WaveModel.Wave s, int w, int h, float lie, String name) throws Exception {
@@ -105,7 +105,7 @@ public class RenderTest {
         sheet("2-zirve-gece-buyukyazi", state(11.5, 510, 430, true), 1.3f, true, 1f);
         sheet("3-mahmur-azuyku", state(8.9, 510, 240, true), 1f, false, 1f);
         sheet("4-toparla-tahmini", state(17.2, 0, 1, false), 1.15f, false, 1f);
-        sheet("5-geckalkti", state(22.5, 800, 500, true), 1f, true, 1f);
+        sheet("5-geckalkti", state(15.2, 800, 500, true), 1f, true, 1f);
         sheet("6-yatmavakti", state(23.9, 480, 430, true), 1f, false, 1f);
         sheet("7-gecoldu", state(3, 480, 430, false), 1f, true, 1f);
         sheet("8-veriyok", state(12, 0, 0, true), 1f, false, 1f);
