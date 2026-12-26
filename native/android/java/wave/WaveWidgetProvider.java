@@ -119,7 +119,7 @@ public class WaveWidgetProvider extends AppWidgetProvider {
         double near = Double.MAX_VALUE;
         for (int i = 0; i < FROM.length; i++) {
             double x = cell[0] - FROM[i][0], y = cell[1] - FROM[i][1];
-            if (x < -1 || y < -1 || x * x + y * y >= near) continue;
+            if (Math.ceil(cell[0]) + 1 <= FROM[i][0] || Math.ceil(cell[1]) + 1 <= FROM[i][1] || x * x + y * y >= near) continue;
             near = x * x + y * y;
             best = i;
         }
