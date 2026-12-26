@@ -138,14 +138,14 @@ public class WaveWidgetProvider extends AppWidgetProvider {
         boolean allowed = SleepBridge.canRead(c);
         v.setTextViewText(R.id.wave_line, w.ready ? WaveText.line(w, now) : allowed ? "Fitbit uykusu yok" : "Uyku izni kapalı");
         v.setTextViewText(R.id.wave_hero, w.ready ? units(WaveText.hero(w, now)) : allowed ? "Veri bekliyor" : "Dokun ve aç");
+        float high = Math.max(22, Math.min(cell[1] * 0.68f, cell[1] * TRUE_HEIGHT - HEAD[size]));
+        if (Build.VERSION.SDK_INT < 31) high = 90;
+        else if (size != MINI) v.setViewLayoutHeight(R.id.wave_chart, high, TypedValue.COMPLEX_UNIT_DIP);
         if (w.ready) {
             WaveShape s = new WaveShape(w);
             float corner = c.getResources().getDimension(R.dimen.sleep_corner) / c.getResources().getDisplayMetrics().density;
             v.setImageViewBitmap(R.id.wave_glow, WaveDraw.glow(c, s, now, cell[0], cell[1], corner + 1));
             if (size != MINI) {
-                float high = Math.max(22, Math.min(cell[1] * 0.68f, cell[1] * TRUE_HEIGHT - HEAD[size]));
-                if (Build.VERSION.SDK_INT >= 31) v.setViewLayoutHeight(R.id.wave_chart, high, TypedValue.COMPLEX_UNIT_DIP);
-                else high = 90;
                 v.setImageViewBitmap(R.id.wave_chart, WaveDraw.chart(c, w, s, now, cell[0], high, corner));
                 v.setContentDescription(R.id.wave_chart, WaveText.spoken(w));
             }
