@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Typeface;
@@ -214,6 +215,7 @@ public class WaveActivity extends Activity {
         private final CharSequence hero;
         private final long now;
         private final int left, top, right;
+        private Bitmap picture;
 
         Top(Context c, WaveModel.Wave w, long now, int left, int top, int right) {
             super(c);
@@ -234,22 +236,25 @@ public class WaveActivity extends Activity {
             ((android.view.ViewGroup) getParent()).setClipChildren(false);
         }
 
+        /** Işık ve dalga bir kere resme çizilir: her karede ekran kartına çizdirmek kaydırırken sanal telefonu çökertti. */
+        @Override
+        protected void onSizeChanged(int w, int h, int oldW, int oldH) {
+            if (w <= 0 || h <= 0) return;
+            float d = getResources().getDisplayMetrics().density, width = w + left + right, u = d * WaveDraw.unit(width / d);
+            picture = Bitmap.createBitmap(Math.round(width), top + h, Bitmap.Config.ARGB_8888);
+            Canvas g = new Canvas(picture);
+            android.graphics.Path all = new android.graphics.Path();
+            all.addRect(0, 0, width, top + h, android.graphics.Path.Direction.CW);
+            WaveDraw.glow(g, all, width * 1.15f, u, s, now);
+            float high = 190 * d;
+            g.translate(0, top + h - high);
+            g.clipRect(0, 0, width, high);
+            WaveDraw.chart(getContext(), g, width, high, u, 0, s, now);
+        }
+
         @Override
         protected void onDraw(Canvas g) {
-            float d = getResources().getDisplayMetrics().density, width = getWidth() + left + right, u = d * WaveDraw.unit(width / d);
-            g.save();
-            g.translate(-left, 0);
-            android.graphics.Path all = new android.graphics.Path();
-            all.addRect(0, -top, width, getHeight(), android.graphics.Path.Direction.CW);
-            g.save();
-            g.translate(0, -top);
-            all.offset(0, top);
-            WaveDraw.glow(g, all, width * 1.15f, u, s, now);
-            g.restore();
-            float high = 190 * d;
-            g.translate(0, getHeight() - high);
-            WaveDraw.chart(getContext(), g, width, high, u, 0, s, now);
-            g.restore();
+            if (picture != null) g.drawBitmap(picture, -left, -top, null);
 
             TextPaint p = new TextPaint(TextPaint.ANTI_ALIAS_FLAG);
             p.setColor(0xFFFFFFFF);
