@@ -20,7 +20,7 @@ def image(id_, h, **k):
 
 
 def root(children):
-    body = "<FrameLayout " + attrs(id="@android:id/background", layout_width="match_parent", layout_height="match_parent", background="@drawable/wave_bg") + ">\n" + "\n".join(children) + "\n</FrameLayout>"
+    body = "<FrameLayout " + attrs(id="@android:id/background", layout_width="match_parent", layout_height="match_parent", background="@drawable/wave_bg", clipToOutline="true") + ">\n" + "\n".join(children) + "\n</FrameLayout>"
     return HEAD + body.replace("<FrameLayout ", f"<FrameLayout {NS} ", 1) + "\n"
 
 

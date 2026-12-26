@@ -101,7 +101,9 @@ final class WaveDraw {
         p.setShader(null);
         p.setStyle(Paint.Style.FILL);
 
-        float x = x(s, at, width), y = y(s, at, top, bottom);
+        // Uçlarda nokta yarım kalmasın diye kenardan kendi yarıçapı kadar içeride durur.
+        long in = (long) (8.6f * u / width * (s.end() - s.start())), dot = Math.max(s.start() + in, Math.min(s.end() - in, at));
+        float x = x(s, dot, width), y = y(s, dot, top, bottom);
         int own = s.color(WaveShape.LINE, at);
         p.setColor(0x33000000 | own);
         g.drawCircle(x, y, 13 * u, p);
