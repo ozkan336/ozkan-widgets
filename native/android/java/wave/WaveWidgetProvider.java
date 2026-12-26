@@ -28,7 +28,7 @@ public class WaveWidgetProvider extends AppWidgetProvider {
     static final int MINI = 0, FLAT = 1, SQUARE = 2, WIDE = 3, LARGE = 4;
     static final int[] LAYOUT = {R.layout.wave_mini, R.layout.wave_flat, R.layout.wave_square, R.layout.wave_wide, R.layout.wave_large};
     /** Düzenin seçildiği en küçük hücre, dp. */
-    static final float[][] FROM = {{40, 40}, {220, 40}, {100, 100}, {220, 100}, {240, 270}};
+    static final float[][] FROM = {{40, 40}, {220, 40}, {100, 100}, {220, 140}, {240, 270}};
     private static final int[] ROW = {R.id.wave_row_0, R.id.wave_row_1, R.id.wave_row_2, R.id.wave_row_3, R.id.wave_row_4, R.id.wave_row_5};
     private static final int[] ROW_TIME = {R.id.wave_time_0, R.id.wave_time_1, R.id.wave_time_2, R.id.wave_time_3, R.id.wave_time_4, R.id.wave_time_5};
 
