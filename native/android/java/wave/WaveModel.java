@@ -8,7 +8,7 @@ import java.util.TreeMap;
 /**
  * Günün enerji dalgası, saf Java (Android yok). Rise'ın dilimleri: mahmurluk, sabah zirvesi, öğle dibi, akşam zirvesi, yavaşlama, uyku penceresi.
  * Eğri SAFTE'den (WaveSafte) gelir: uyku deposu Fitbit uykusundan, vücut saati adımdan (WaveClock), adım yoksa SAFTE'nin kendi uyku kuralından.
- * Bir tahmindir, ölçüm değildir. Puan üretmez: yükseklik sadece çizim içindir.
+ * Bir tahmindir, ölçüm değildir. Puan üretmez. Çizilen biçim WaveShape'tedir.
  *
  * Zirve ve dip eğrinin kendi tepeleri; dilimin sınırı EDGE ve DIP_EDGE ile çizilir. Mahmurluk Rise'daki gibi 90 dakika.
  * Geç kalkınca sabah zirvesi uykuda kalmış olabilir: o dilim boş kalır (Rise da böyle yapar).
@@ -46,7 +46,7 @@ final class WaveModel {
         final long[] from = new long[10];
         long peak, dip, evening;   // tepe ve dibin tam yeri, o dilim yoksa 0
         double[] effect = {0};     // SAFTE eğrisi, kalkıştan başlayarak 5 dakikada bir
-        double low, high;          // eğrinin günlük uçları
+        double high;               // eğrinin günlük tepesi: az uyuyunca düşer
 
         int phase(long now) {
             int p = GROGGY;
@@ -56,16 +56,6 @@ final class WaveModel {
 
         boolean has(int phase) {
             return from[phase + 1] > from[phase];
-        }
-
-        /** 0..1, çizim için. Az uyuyunca bütün dalga alçalır. */
-        double level(long now) {
-            double at = Math.max(0, Math.min(effect.length - 1, (now - wake) / (double) (WaveSafte.STEP * MIN)));
-            int i = (int) Math.min(effect.length - 2, at);
-            double e = i < 0 ? effect[0] : effect[i] + (effect[i + 1] - effect[i]) * (at - i);
-            // Karesi alınır: dip gözle seçilsin. Tepelerin ve dibin yerini değiştirmez, sayı olarak hiçbir yerde gösterilmez.
-            double part = clamp((e - low) / Math.max(1, high - low), 0, 1);
-            return (0.05 + 0.92 * part * part) * clamp(1 - (96 - high) * 0.025, 0.6, 1);
         }
     }
 
@@ -181,10 +171,8 @@ final class WaveModel {
         w.dip = w.has(DIP) ? w.wake + dip * (long) WaveSafte.STEP * MIN : 0;
         w.evening = w.has(EVENING) ? w.wake + Math.max(evening, at[EVENING]) * (long) WaveSafte.STEP * MIN : 0;
         w.end = w.from[LATE] + HOUR;
-        w.low = Double.MAX_VALUE;
         w.high = -Double.MAX_VALUE;
         for (int i = 0; i < e.length && w.wake + i * (long) WaveSafte.STEP * MIN <= w.end; i++) {
-            w.low = Math.min(w.low, e[i]);
             w.high = Math.max(w.high, e[i]);
         }
     }

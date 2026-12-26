@@ -1,54 +1,57 @@
 """Gün dalgası widget'ının layout XML'lerini üretir. Çalıştır: python3 native/gen_wave_layouts.py
 
-Kural gen_sleep_layouts.py ile aynı: hiçbir yazı wrap_content yüksekliğe güvenmez. Dalga resmi fitXY'dir,
-Honor launcher'ı hücreyi olduğundan yüksek bildirse de kesilmez. Paylar WaveWidgetProvider.box ile aynı olmalı.
+Üç kat: ışık (tam boy), dalga (alta yaslı, yüksekliği dp olarak WaveWidgetProvider'dan), sağa yaslı iki satır yazı.
+Dalganın yüksekliği hücreye göre esnemez, yoksa nokta ve yazılar ezilir (Honor hücreyi yüksek bildiriyor).
 """
 import os
 
-from gen_sleep_layouts import HEAD, NS, RES, attrs, box, gap, root, size, text
+from gen_sleep_layouts import HEAD, NS, RES, attrs, box, text
 
 
-def line(max_sp=14, **k):
-    return text("wave_line", max_sp, "sleep_soft", value="Düşüyorsun", **k)
+def words(size_line, line_h, size_hero, hero_h, top, side):
+    """Sağa yaslı iki satır. Toplam yükseklik WaveWidgetProvider.HEAD ile aynı olmalı: top + line_h + hero_h."""
+    kids = [text("wave_line", size_line, "wave_ink", h=f"{line_h}dp", gravity="end|center_vertical", value="Zirvedesin"),
+            text("wave_hero", size_hero, "wave_ink", h=f"{hero_h}dp", gravity="end|center_vertical", min_sp=10, medium=True, value="1 sa 35 dk daha")]
+    return box("vertical", kids, h="wrap_content", paddingTop=f"{top}dp", paddingStart=f"{side}dp", paddingEnd=f"{side}dp")
 
 
-def hero(max_sp, **k):
-    return text("wave_hero", max_sp, "sleep_ink", bold=True, min_sp=10, value="Dibe 1 sa 50 dk", **k)
+def image(id_, h, **k):
+    return "<ImageView " + attrs(id=f"@+id/{id_}", layout_width="match_parent", layout_height=h, scaleType="fitXY", importantForAccessibility=k.pop("quiet", None), **k) + " />"
 
 
-def chart(w="match_parent", h="0dp", weight="1"):
-    return "<ImageView " + attrs(id="@+id/wave_chart", **size(w, h, weight), scaleType="fitXY", src="@drawable/wave_empty") + " />"
+def root(children):
+    body = "<FrameLayout " + attrs(id="@android:id/background", layout_width="match_parent", layout_height="match_parent", background="@drawable/wave_bg") + ">\n" + "\n".join(children) + "\n</FrameLayout>"
+    return HEAD + body.replace("<FrameLayout ", f"<FrameLayout {NS} ", 1) + "\n"
 
 
-def row(i):
-    return box("horizontal", [text(f"wave_row_{i}", 15, "sleep_ink", w="0dp", h="match_parent", weight="1", medium=True),
-                              text(f"wave_time_{i}", 15, "sleep_ink", w="0dp", h="match_parent", weight="1", gravity="end|center_vertical")], h="0dp", weight="1")
-
+GLOW = image("wave_glow", "match_parent", quiet="no")
+CHART = image("wave_chart", "90dp", layout_gravity="bottom", src="@drawable/wave_empty")
+mini = box("vertical", [text("wave_line", 12, "wave_ink", weight="2", gravity="end|center_vertical", value="Zirvedesin"),
+                        text("wave_hero", 22, "wave_ink", weight="3", gravity="end|center_vertical", min_sp=10, medium=True, value="1 sa 35 dk daha")],
+           paddingTop="8dp", paddingBottom="8dp", paddingStart="12dp", paddingEnd="14dp")
 
 LAYOUTS = {
-    # 2x1
-    "wave_mini": root("vertical", [line(13, weight="2"), hero(22, weight="3")], 14, 8),
-    # 4x1
-    "wave_flat": root("horizontal", [box("vertical", [line(13, weight="2"), hero(26, weight="3")], w="0dp", weight="1"), gap("12dp", "match_parent"),
-                                     chart("0dp", "match_parent")], 16, 8),
-    # 2x2
-    "wave_square": root("vertical", [line(h="18dp"), hero(24, h="30dp"), gap(h="6dp"), chart()], 14, 12),
-    # 4x2
-    "wave_wide": root("vertical", [line(h="18dp"), hero(26, h="32dp"), gap(h="6dp"), chart()], 16, 12),
-    # 4x4
-    "wave_large": root("vertical", [line(15, h="20dp"), hero(34, h="40dp"), gap(h="10dp"), chart(), gap(h="10dp"),
-                                    box("vertical", [row(i) for i in range(6)], h="0dp", weight="1")], 20, 18),
+    "wave_mini": root([GLOW, mini]),
+    "wave_flat": root([GLOW, CHART, words(12, 14, 20, 23, 9, 16)]),
+    "wave_square": root([GLOW, CHART, words(12, 15, 22, 27, 12, 14)]),
+    "wave_wide": root([GLOW, CHART, words(13, 16, 27, 30, 12, 16)]),
+    "wave_large": root([GLOW, CHART, words(16, 20, 38, 46, 18, 20)]),
 }
 
 # Widget listesindeki örnek ve veri yokken görünen boş dalga.
-EMPTY = HEAD + f'''<vector {NS} android:width="300dp" android:height="80dp" android:viewportWidth="300" android:viewportHeight="80">
-    <path android:strokeColor="@color/sleep_soft" android:strokeWidth="3" android:strokeLineCap="round" android:pathData="M6,68 C30,68 38,10 66,10 C94,10 102,42 128,42 C154,42 162,16 188,16 C226,16 236,68 294,72" />
-    <path android:fillColor="@color/sleep_accent" android:pathData="M95,25 m-6,0 a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0" />
+EMPTY = HEAD + f'''<vector {NS} android:width="350dp" android:height="100dp" android:viewportWidth="350" android:viewportHeight="100">
+    <path android:fillColor="#5946527E" android:pathData="M0,72 C22,66 34,20 54,20 C80,20 128,60 154,60 C182,60 224,12 252,12 C284,12 296,66 350,78 L350,100 L0,100 Z" />
+    <path android:strokeColor="#C08A5A" android:strokeWidth="4.4" android:pathData="M-4,72 C22,66 34,20 54,20 C80,20 128,60 154,60 C182,60 224,12 252,12 C284,12 296,66 354,78" />
 </vector>
+'''
+BACK = HEAD + f'''<shape {NS} android:shape="rectangle">
+    <solid android:color="@color/wave_ground" />
+    <corners android:radius="@dimen/sleep_corner" />
+</shape>
 '''
 
 if __name__ == "__main__":
-    for name, xml in {**{f"layout/{k}.xml": v for k, v in LAYOUTS.items()}, "drawable/wave_empty.xml": EMPTY}.items():
+    for name, xml in {**{f"layout/{k}.xml": v for k, v in LAYOUTS.items()}, "drawable/wave_empty.xml": EMPTY, "drawable/wave_bg.xml": BACK}.items():
         with open(os.path.join(RES, name), "w", encoding="utf-8") as f:
             f.write(xml)
     print("ok", ", ".join(LAYOUTS))

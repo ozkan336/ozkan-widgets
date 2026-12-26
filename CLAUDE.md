@@ -107,8 +107,11 @@ atlama veya silme.
     (Jewett 1999, ışık yerine adım: Huang 2021); adımı olan 5 gün yoksa saat SAFTE'nin kendi uyku kuralından gelir. Eğriyi `WaveSafte` çizer: Rise'ın
     üstüne kurulu olduğunu söylediği SAFTE modeli (US7207938B2, süresi dolmuş). İkisinin de sabitlerini elleme. Dilimler (mahmurluk, zirve, dip, 2. zirve,
     yavaşlama, uyku) eğrinin tepelerinden çıkar, elle konmaz; geç kalkınca sabah zirvesi "uykuda geçti" olabilir. Az uyuyunca alçalır. Tahmindir, ölçüm değil.
-    Soru, düğme, skor koyma. `WaveDraw` dalgayı hücrenin boyunda resim olarak çizer (fitXY). Nokta 5 dakikada bir, telefonu uyandırmayan
-    alarmla (`TICK`, RTC) ilerler; `WaveSyncJob` ~15 dakikada bir yeni geceye bakar. 5 düzen, `native/gen_wave_layouts.py`.
+    Soru, düğme, skor koyma. Görünüm Özkan'ın uzun uzun seçtiği tasarımdır (26 Aralık 2026), sormadan değiştirme: lacivert zemin (`wave_ground`), sol köşeden dilimin
+    renginde ışık (zirve sarı turuncu ağırlıklı ve en canlı, dip mercan, uyku mor), kenardan kenara eğri, çizginin altında ışığı geçiren iki yakın ton, sadece içinde olunan
+    dilimin çizgisi parlak, altta ad + başlangıç + bitiş alt alta. Dilimlerin arasına çizgi/boşluk/yuvarlatma koyma, sağ üste ikinci bilgi koyma. Biçim ve renkler `WaveShape`
+    (saf Java), çizim `WaveDraw`. İki resim: `wave_glow` tam boy, `wave_chart` alta yaslı ve yüksekliği dp olarak verilir (esnetme, nokta ve yazı ezilir). Nokta 5 dakikada bir,
+    telefonu uyandırmayan alarmla (`TICK`, RTC) ilerler; `WaveSyncJob` ~15 dakikada bir yeni geceye bakar. 5 düzen, `native/gen_wave_layouts.py`.
   - Honor launcher'ı hücreyi olduğundan ~%10 yüksek bildirir; bildirilen ölçüye göre resim çizen
     widget alttan üstten kesilir. Native layout'ta match_parent + ağırlık + autoSize kullan,
     yazıya wrap_content yükseklik güvenme.
