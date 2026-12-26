@@ -1,0 +1,44 @@
+restarting adbd as root
+Sat Dec 26 15:13:35 +04 2026
+Performing Streamed Install
+Success
+Performing Streamed Install
+Success
+Starting: Intent { cmp=test.fitbit.writer/com.ozkan.sleepwriter.Main }
+Status: ok
+LaunchState: COLD
+Activity: test.fitbit.writer/com.ozkan.sleepwriter.Main
+TotalTime: 1953
+WaitTime: 1988
+Complete
+12-26 11:14:06.637  3789  3789 I SLEEPTEST: yazildi 670
+Package com.google.android.apps.nexuslauncher new state: disabled-user
+Starting: Intent { cmp=com.ozkan.widgets/.wave.WaveActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.ozkan.widgets/.wave.WaveActivity
+TotalTime: 1015
+WaitTime: 1019
+Complete
+== kaydirma
+4031
+Total frames rendered: 136
+Janky frames: 106 (77.94%)
+Janky frames (legacy): 126 (92.65%)
+Broadcasting: Intent { act=com.ozkan.widgets.wave.TICK flg=0x400000 cmp=com.ozkan.widgets/.wave.WaveWidgetProvider }
+Broadcast completed: result=0
+== prefs
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <long name="read_at" value="1798283661474" />
+    <string name="source">test.fitbit.writer</string>
+    <string name="steps">2995128:51,2995129:51,2995130:51,2995131:51,2995132:51,2995133:42,2995134:39,2995135:39,2995136:39,2995137:39,2995138:39,2995139:32,2995140:44,2995141:44,2995142:44,2995143:44,2995144:44,2995145:37,2995146:41,2995147:41,2995148:41,2995149:41,2995150:41,2995151:34,2995152:15,2995153:15,2995154:15,2995155:15,2995156:15,2995157:13,2995158:365,2995159:365,2995160:365,2995161:3
+</map>
+Starting: Intent { cmp=com.ozkan.widgets/.wave.WaveActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity
+TotalTime: 1646
+WaitTime: 1716
+Complete
+== hatalar

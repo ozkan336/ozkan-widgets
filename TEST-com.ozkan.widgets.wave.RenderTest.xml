@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.ozkan.widgets.wave.RenderTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-26T11:11:28.488Z" hostname="runnervmee2he" time="13.732">
+  <properties/>
+  <testcase name="sheets" classname="com.ozkan.widgets.wave.RenderTest" time="13.732"/>
+  <system-out><![CDATA[SORUN SAYISI 0
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
