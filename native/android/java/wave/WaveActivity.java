@@ -147,17 +147,17 @@ public class WaveActivity extends Activity {
             boolean on = WaveText.PHASE[i] == phase;
             int color = on ? R.color.sleep_accent : R.color.sleep_ink;
             row(WaveText.NAME[i], WaveText.span(w, WaveText.PHASE[i]), color, i == 0 ? 24 : 16);
-            add(text(TIP[i], 14, R.color.sleep_soft, false), 2);
+            if (w.has(WaveText.PHASE[i])) add(text(TIP[i], 14, R.color.sleep_soft, false), 2);
         }
 
         String slept = w.asleep / 60 + " sa " + w.asleep % 60 + " dk";
-        add(text(w.fresh ? "Kalkış " + WaveText.clock(w.wake) + ", uyku " + slept + " (Fitbit). Geç kalkarsan dalga kayar, az uyursan alçalır."
+        add(text(w.fresh ? "Kalkış " + WaveText.clock(w.wake) + ", uyku " + slept + " (Fitbit). Az uyursan dalga alçalır, uyku saatin günlerce kayarsa dalga da kayar."
             : "Dün gece Fitbit'ten gelmedi. Dalga her zamanki kalkışına göre çizildi, " + WaveText.clock(w.wake) + ".", 15, R.color.sleep_soft, false), 28);
         WaveClock.Rhythm r = WaveHealth.rhythm(this, now, TimeZone.getDefault().getOffset(now));
         String source = WaveHealth.prefs(this).getString("source", "");
         add(text(w.clocked ? "Vücut saatin " + r.days + " günlük adımından hesaplandı" + (source.contains("fitbit") ? " (Fitbit)" : "") + ". Son adım verisi " + (now - r.last > 20 * WaveModel.HOUR ? "bugün gelmedi." : WaveText.clock(Math.min(now, r.last)) + ".")
             : "Vücut saatin şimdilik sadece kalkışından tahmin ediliyor: adımı olan " + r.days + " gün var, 5 gerekiyor.", 15, R.color.sleep_soft, false), 12);
-        add(text("Uykundan ve adımından çıkan bir tahmin, ölçüm değil. Saatler bir saat kadar oynayabilir.", 13, R.color.sleep_soft, false), 12);
+        add(text("Rise'ın da temel aldığı SAFTE modeliyle çizildi. Tahmindir, ölçüm değil. Saatler bir saat kadar oynayabilir.", 13, R.color.sleep_soft, false), 12);
     }
 
     private void again() {

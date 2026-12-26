@@ -104,8 +104,9 @@ atlama veya silme.
     Özkan pili sevmedi ve nabız/HRV verisine güvenmedi, istediği Rise'daki zirve ve dip dalgasıydı. Pili, puanı veya yüzdeyi geri getirme.
     `WaveModel` saf Java'dır (düz `javac` ile test edilir). Veri: Fitbit uykusu (`SleepBridge`) ve adım (`WaveHealth`, tek uygulamadan, önce Fitbit).
     Adımı Özkan istedi (26 Aralık 2026), READ_STEPS izni zaten vardı. Nabız/HRV okunmaz, ışık arka planda okunamaz. `WaveClock` yayınlanmış vücut saati modelidir
-    (Jewett 1999, ışık yerine adım: Huang 2021), sabitlerini elleme; adımı olan 5 gün yoksa sadece kalkıştan tahmin edilir. Dilimler:
-    mahmurluk, zirve, dip, 2. zirve, yavaşlama, uyku. Geç kalkınca kayar, az uyuyunca alçalır. Saatler yayınlanmış aralıklardan tahmindir, ölçüm değil.
+    (Jewett 1999, ışık yerine adım: Huang 2021); adımı olan 5 gün yoksa saat SAFTE'nin kendi uyku kuralından gelir. Eğriyi `WaveSafte` çizer: Rise'ın
+    üstüne kurulu olduğunu söylediği SAFTE modeli (US7207938B2, süresi dolmuş). İkisinin de sabitlerini elleme. Dilimler (mahmurluk, zirve, dip, 2. zirve,
+    yavaşlama, uyku) eğrinin tepelerinden çıkar, elle konmaz; geç kalkınca sabah zirvesi "uykuda geçti" olabilir. Az uyuyunca alçalır. Tahmindir, ölçüm değil.
     Soru, düğme, skor koyma. `WaveDraw` dalgayı hücrenin boyunda resim olarak çizer (fitXY). Nokta 5 dakikada bir, telefonu uyandırmayan
     alarmla (`TICK`, RTC) ilerler; `WaveSyncJob` ~15 dakikada bir yeni geceye bakar. 5 düzen, `native/gen_wave_layouts.py`.
   - Honor launcher'ı hücreyi olduğundan ~%10 yüksek bildirir; bildirilen ölçüye göre resim çizen

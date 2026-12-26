@@ -22,16 +22,14 @@ final class WaveText {
     /** Büyük yazı: sıradaki dönüşe ne kadar var. */
     static String hero(WaveModel.Wave w, long now) {
         int p = w.phase(now);
-        switch (p) {
-            case WaveModel.GROGGY:
-            case WaveModel.RISING: return "Zirveye " + left(w.from[WaveModel.PEAK] - now);
-            case WaveModel.FALLING: return "Dibe " + left(w.from[WaveModel.DIP] - now);
-            case WaveModel.RECOVER: return "Zirveye " + left(w.from[WaveModel.EVENING] - now);
-            case WaveModel.WIND: return "Uykuya " + left(w.from[WaveModel.WINDOW] - now);
-            case WaveModel.WINDOW: return "Yatma vakti";
-            case WaveModel.LATE: return "Yat artık";
-            default: return left(w.from[p + 1] - now) + " daha";
-        }
+        if (p == WaveModel.WINDOW) return "Yatma vakti";
+        if (p == WaveModel.LATE) return "Yat artık";
+        if (p == WaveModel.PEAK || p == WaveModel.DIP || p == WaveModel.EVENING) return left(w.from[p + 1] - now) + " daha";
+        // Olmayan dilim atlanır: geç kalkınca sabah zirvesi uykuda kalmış olabilir.
+        int[] next = {WaveModel.PEAK, WaveModel.DIP, WaveModel.EVENING};
+        String[] to = {"Zirveye ", "Dibe ", "Zirveye "};
+        for (int i = 0; i < next.length; i++) if (w.has(next[i]) && w.from[next[i]] > now) return to[i] + left(w.from[next[i]] - now);
+        return "Uykuya " + left(w.from[WaveModel.WINDOW] - now);
     }
 
     /** Beş dakikaya yukarı yuvarlar: widget da beş dakikada bir yenilenir. */
@@ -46,13 +44,14 @@ final class WaveText {
     }
 
     static String span(WaveModel.Wave w, int phase) {
+        if (!w.has(phase)) return phase == WaveModel.PEAK ? "uykuda geçti" : "bugün yok";
         return clock(w.from[phase]) + " – " + clock(w.from[phase + 1]);
     }
 
     /** Ekran okuyucu için dalganın sözlü hali. */
     static String spoken(WaveModel.Wave w) {
         StringBuilder b = new StringBuilder("Bugünün dalgası");
-        for (int i = 0; i < NAME.length; i++) b.append(", ").append(NAME[i]).append(' ').append(clock(w.from[PHASE[i]]));
+        for (int i = 0; i < NAME.length; i++) if (w.has(PHASE[i])) b.append(", ").append(NAME[i]).append(' ').append(clock(w.from[PHASE[i]]));
         return b.toString();
     }
 }
