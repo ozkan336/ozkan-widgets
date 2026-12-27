@@ -13,7 +13,7 @@ adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher; sleep 
 adb shell am force-stop test.fitbit.writer
 adb shell am start -W -n $S; sleep 10; shot bekliyor
 adb shell uiautomator dump /sdcard/u.xml; B=$(adb shell cat /sdcard/u.xml | grep -o 'text="Senkronize et"[^>]*bounds="[^"]*"' | grep -o '\[[0-9,]*\]\[[0-9,]*\]'); echo "== dugme $B"; XY=$(echo $B | tr -c '0-9' ' ' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}')
-adb shell input tap $XY; sleep 6; echo "== acilan"; adb shell dumpsys activity activities | grep -m1 ResumedActivity; adb shell dumpsys jobscheduler | grep -m2 "7308"
+echo "== dokunus $XY"; adb logcat -c; adb shell input tap $XY; sleep 6; shot dokundu; adb logcat -d | grep "START u0\|WaveActivity\|Background activity" -A3 | head -30; echo "== acilan"; adb shell dumpsys activity activities | grep -m1 ResumedActivity; adb shell dumpsys jobscheduler | grep -m2 "7308"
 adb shell input keyevent BACK; sleep 14; adb shell dumpsys activity activities | grep -m1 ResumedActivity; echo "== uyku"; adb shell cat /data/data/$P/shared_prefs/sleep_widget.xml | grep "fitbit_\|read_"
 shot ekran1; adb shell input swipe 500 1500 500 1150 600; sleep 2; shot ekran2
 for i in 1 2 3 4 5; do adb shell input swipe 500 1900 500 500 250; adb shell input swipe 500 500 500 1900 250; done; sleep 2; echo "== kaydirma"; adb shell pidof $P; adb shell dumpsys gfxinfo $P | grep "Total frames\|Janky"
