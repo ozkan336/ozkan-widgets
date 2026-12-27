@@ -13,6 +13,9 @@ public class Main extends Activity {
     static Metadata meta() { return new Metadata.Builder().build(); }
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        android.content.SharedPreferences hold = getSharedPreferences("t", 0);
+        if (getIntent().getBooleanExtra("skip", false)) hold.edit().putBoolean("hold", true).commit();
+        else if (hold.getBoolean("hold", false)) { hold.edit().putBoolean("hold", false).commit(); Log.i("SLEEPTEST", "bekletildi"); return; }
         boolean fitbit = getPackageName().contains("fitbit");
         ZoneId z = ZoneId.systemDefault(); Instant now = Instant.now(); Random rnd = new Random(1);
         List<android.health.connect.datatypes.Record> out = new ArrayList<>();

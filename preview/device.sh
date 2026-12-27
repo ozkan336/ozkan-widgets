@@ -12,11 +12,16 @@ adb shell am start -W -n test.fitbit.writer/com.ozkan.sleepwriter.Main --ez skip
 for x in SLEEP HEALTH_DATA_IN_BACKGROUND STEPS; do adb shell pm grant $P android.permission.health.READ_$x; done
 adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher; sleep 3
 adb shell am force-stop test.fitbit.writer
-adb shell am start -W -n $S; sleep 10; shot bekliyor
-adb shell uiautomator dump /sdcard/u.xml; B=$(adb shell cat /sdcard/u.xml | grep -o 'text="Senkronize et"[^>]*bounds="[^"]*"' | grep -o '\[[0-9,]*\]\[[0-9,]*\]'); echo "== dugme $B"; XY=$(echo $B | tr -c '0-9' ' ' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}')
-echo "== dokunus $XY"; adb logcat -c; adb shell input tap $XY; sleep 6; shot dokundu; adb logcat -d | grep "START u0\|WaveActivity\|Background activity" -A3 | head -30; echo "== acilan"; adb shell dumpsys activity activities | grep -m1 ResumedActivity; adb shell dumpsys jobscheduler | grep -m2 "7308"
-adb shell input keyevent BACK; sleep 14; adb shell dumpsys activity activities | grep -m1 ResumedActivity; echo "== uyku"; adb shell cat /data/data/$P/shared_prefs/sleep_widget.xml | grep "fitbit_\|read_"
-shot ekran1; adb shell input swipe 500 1500 500 1150 600; sleep 2; shot ekran2
+U=$P/.sleep.SleepActivity
+ust(){ adb shell dumpsys activity activities | grep -m1 topResumedActivity; }
+bas(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null; B=$(adb shell cat /sdcard/u.xml | grep -o 'text="Senkronize et"[^>]*bounds="[^"]*"' | grep -o '\[[0-9,]*\]\[[0-9,]*\]'); XY=$(echo $B | tr -c '0-9' ' ' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}'); echo "dugme $B -> $XY"; adb shell input tap $XY; }
+echo "== 1 simge yolu: Google Health kendiliginden acilmali"; adb shell am start -n $U --ez fitbit true; sleep 9; ust; adb shell dumpsys jobscheduler | grep -m1 "7302"
+echo "== 2 geri: uyku ekrani, gece hala yok, tekrar acmamali"; adb shell input keyevent BACK; sleep 9; ust; shot uyku-bekliyor
+echo "== 3 dugme"; bas; sleep 7; ust
+echo "== 4 geri: gece gelmeli"; adb shell input keyevent BACK; sleep 12; ust; shot uyku-geldi; adb shell cat /data/data/$P/shared_prefs/sleep_widget.xml | grep "read_records\|fitbit_last\|read_error"
+echo "== 5 gece varken dugme: ekranda kalmali"; bas; sleep 4; ust
+echo "== 6 dalga"; adb shell am start -W -n $S; sleep 10; ust; shot ekran1; bas; sleep 4; ust
+echo "== bitti"
 for i in 1 2 3 4 5; do adb shell input swipe 500 1900 500 500 250; adb shell input swipe 500 500 500 1900 250; done; sleep 2; echo "== kaydirma"; adb shell pidof $P; adb shell dumpsys gfxinfo $P | grep "Total frames\|Janky"
 adb shell input swipe 500 1900 500 500 500; sleep 2; shot ekran3
 adb shell am broadcast -n $P/.wave.WaveWidgetProvider -a $P.wave.TICK; sleep 1
