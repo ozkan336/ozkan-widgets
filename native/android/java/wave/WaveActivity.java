@@ -232,7 +232,7 @@ public class WaveActivity extends Activity {
         }
 
         String slept = w.asleep / 60 + " sa " + w.asleep % 60 + " dk";
-        add(text(w.fresh ? "Kalkış " + WaveText.clock(w.wake) + ", uyku " + slept + " (Fitbit). Az uyursan dalga alçalır, uyku saatin günlerce kayarsa dalga da kayar."
+        add(text(w.fresh ? (w.waiting(now) ? "Bu dünün dalgası. Kalkış " : "Kalkış ") + WaveText.clock(w.wake) + ", uyku " + slept + " (Fitbit). Az uyursan dalga alçalır, uyku saatin günlerce kayarsa dalga da kayar."
             : "Dün gece Fitbit'ten gelmedi. Dalga her zamanki kalkışına göre çizildi, " + WaveText.clock(w.wake) + ".", 15, R.color.sleep_soft, false), 28);
         WaveClock.Rhythm r = WaveHealth.rhythm(this, now, TimeZone.getDefault().getOffset(now));
         String source = WaveHealth.prefs(this).getString("source", "");
