@@ -61,10 +61,6 @@ final class WaveText {
         return String.format(Locale.ROOT, "%02d:%02d", t.getHour(), t.getMinute());
     }
 
-    static long day(long at) {
-        return Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault()).toLocalDate().toEpochDay();
-    }
-
     static String span(WaveModel.Wave w, int phase) {
         if (!w.has(phase)) return phase == WaveModel.PEAK ? "uykuda geçti" : "bugün yok";
         return clock(w.from[phase]) + " – " + clock(w.from[phase + 1]);

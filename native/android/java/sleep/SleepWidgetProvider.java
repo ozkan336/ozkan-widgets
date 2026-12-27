@@ -131,10 +131,11 @@ public class SleepWidgetProvider extends AppWidgetProvider {
         PendingIntent open = PendingIntent.getActivity(c, 700, new Intent(c, SleepActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         v.setOnClickPendingIntent(android.R.id.background, open);
         if (size == TALL || size == TALL_HIGH || size == LARGE) {
-            // İzin yoksa yenileme de izin ekranını açar.
-            boolean direct = SleepHealth.canReadInBackground(c);
+            // İzin yoksa yenileme de izin ekranını açar. Dün gece eksikse ekran önce okur, hâlâ yoksa Google Health'i açar.
+            boolean direct = SleepHealth.canReadInBackground(c), missing = direct && s.waiting();
+            if (missing) open = PendingIntent.getActivity(c, 702, new Intent(c, SleepActivity.class).putExtra(SleepActivity.FITBIT, true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             Intent i = new Intent(c, SleepWidgetProvider.class).setAction(ACTION_REFRESH);
-            v.setOnClickPendingIntent(R.id.sleep_refresh, direct ? PendingIntent.getBroadcast(c, 701, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE) : open);
+            v.setOnClickPendingIntent(R.id.sleep_refresh, direct && !missing ? PendingIntent.getBroadcast(c, 701, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE) : open);
         }
         return v;
     }

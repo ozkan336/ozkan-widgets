@@ -30,6 +30,29 @@ public class SleepActivity extends Activity {
     private LinearLayout page;
     private boolean asked;
     private long askedAt; // düğmeyle istendiyse ne zaman
+    /** Widget'taki yenile simgesinden gelindiğini söyler. */
+    static final String FITBIT = "fitbit";
+    private final SyncRow row = new SyncRow(this, new SyncRow.Page() {
+        @Override
+        public boolean waiting() {
+            return SleepStore.read(SleepActivity.this).waiting();
+        }
+
+        @Override
+        public void read(Runnable then) {
+            SleepHealth.sync(SleepActivity.this, (ok, changed) -> then.run());
+        }
+
+        @Override
+        public void opened() {
+            SleepSyncJob.soon(SleepActivity.this);
+        }
+
+        @Override
+        public void draw() {
+            SleepActivity.this.draw();
+        }
+    });
 
     @Override
     protected void onCreate(Bundle state) {
@@ -52,6 +75,14 @@ public class SleepActivity extends Activity {
         setContentView(scroll);
         boolean about = getIntent() != null && "android.intent.action.VIEW_PERMISSION_USAGE".equals(getIntent().getAction());
         if (!about && !asked) ask();
+        if (state == null && getIntent() != null && getIntent().getBooleanExtra(FITBIT, false)) row.openIfMissing();
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (intent.getBooleanExtra(FITBIT, false)) row.openIfMissing();
     }
 
     @Override
@@ -63,10 +94,13 @@ public class SleepActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        draw();
-        SleepHealth.sync(this, (ok, changed) -> {
-            if (!isDestroyed()) draw();
-        });
+        row.resume();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        row.pause();
     }
 
     /** Önce uyku, o verilince arka planda okuma: Health Connect ikinciyi birincisiz vermez. */
@@ -129,7 +163,7 @@ public class SleepActivity extends Activity {
             : !ok && SleepStore.readRecords(this) > 0 ? "Health Connect'te uyku kaydı var ama hepsi 2 saatten kısa ya da 2 haftadan eski."
             : !ok ? "Health Connect'te son 2 haftadan hiç uyku kaydı yok. Google Health'te Bağlantılar → Partner apps → Health Connect'e gir, uyku yazma iznini aç ve oradaki senkron düğmesine bas."
             : s.debt == 0 && s.fresh ? "Borcun yok: " + s.count + " gecenin ortalaması " + SleepStore.span(s.average) + "." + (s.bed >= 0 ? " Bu gece " + SleepStore.clock(s.bed) + " gibi yatman yeter." : "")
-            : !s.fresh ? "Dün gecenin verisi henüz gelmedi. Fitbit'ini senkronla."
+            : !s.fresh ? (s.waiting() ? "Dün gece henüz yok, borç önceki gecelerden hesaplandı." : "Bu gecenin uykusu sabah eklenir.")
             : s.bed >= 0 ? "Bu gece " + SleepStore.clock(s.bed) + " gibi yatarsan borç " + (s.debtAfter == 0 ? "biter." : SleepStore.span(s.debtAfter) + " olur.") : "";
         if (!note.isEmpty()) add(text(note, 17, R.color.sleep_soft, false), 8);
 
@@ -140,11 +174,10 @@ public class SleepActivity extends Activity {
             add(button("Arka plan iznini aç", true, v -> askAgain()), 12);
         }
 
+        if (ok) add(row.view(), 20);
         if (read && !ok) {
             add(button("Health Connect'i aç", true, v -> home()), 20);
-            add(button("Tekrar oku", false, v -> SleepHealth.sync(this, (done, changed) -> {
-                if (!isDestroyed()) draw();
-            })), 12);
+            add(button("Tekrar oku", false, v -> row.sync()), 12);
         }
 
         // Uyku ihtiyacı

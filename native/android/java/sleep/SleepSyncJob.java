@@ -9,13 +9,19 @@ import android.content.Context;
 
 /** Yaklaşık 15 dakikada bir Health Connect'e bakar. Widget ekranda değilse çalışmaz. */
 public class SleepSyncJob extends JobService {
-    private static final int ID = 7301;
+    private static final int ID = 7301, SOON = 7302;
     private static final long EVERY = 15 * 60 * 1000L;
 
     static void ensure(Context c) {
         JobScheduler js = c.getSystemService(JobScheduler.class);
         if (js == null || js.getPendingJob(ID) != null) return;
         js.schedule(new JobInfo.Builder(ID, new ComponentName(c, SleepSyncJob.class)).setPeriodic(EVERY).setPersisted(true).build());
+    }
+
+    /** Google Health açıldı: bir dakika sonra da bak, bizim ekrana dönülmese bile widget yenilensin. */
+    static void soon(Context c) {
+        JobScheduler js = c.getSystemService(JobScheduler.class);
+        if (js != null) js.schedule(new JobInfo.Builder(SOON, new ComponentName(c, SleepSyncJob.class)).setMinimumLatency(60_000L).setOverrideDeadline(120_000L).build());
     }
 
     static void cancel(Context c) {

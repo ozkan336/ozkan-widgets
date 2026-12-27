@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -42,6 +43,11 @@ public final class SleepStore {
         Night[] nights = new Night[NIGHTS];   // 0: en yeni
         int count, debt, average;
         int bed = -1, debtAfter = -1;         // bu gece önerisi
+
+        /** Sabah oldu ama dün gecenin kaydı yok. Gece 5'ten önce eksik sayılmaz: daha uyunmadı. */
+        boolean waiting() {
+            return !fresh && (status == OK || status == NO_DATA) && LocalTime.now().getHour() >= 5;
+        }
     }
 
     private static SharedPreferences prefs(Context c) {
