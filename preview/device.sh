@@ -6,6 +6,7 @@ adb root; sleep 4; adb wait-for-device; adb shell settings put system time_12_24
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb shell settings put global hide_error_dialogs 1; sleep 25
 adb install -r writer/build/outputs/apk/fitbit/debug/writer-fitbit-debug.apk
+for k in 1 2 3 4 5 6; do [ "$(adb shell date +%H | tr -d "\r")" = 15 ] && break; adb shell cmd alarm set-timezone $Z; adb shell setprop persist.sys.timezone $Z; sleep 3; done; adb shell date
 for x in SLEEP HEART_RATE RESTING_HEART_RATE HEART_RATE_VARIABILITY STEPS; do adb shell pm grant test.fitbit.writer android.permission.health.WRITE_$x; done
 adb shell am start -W -n test.fitbit.writer/com.ozkan.sleepwriter.Main --ez skip true; sleep 10; adb logcat -d | grep SLEEPTEST
 for x in SLEEP HEALTH_DATA_IN_BACKGROUND STEPS; do adb shell pm grant $P android.permission.health.READ_$x; done
