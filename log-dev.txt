@@ -1,0 +1,67 @@
+restarting adbd as root
+Sun Dec 27 15:02:23 +08 2026
+Performing Streamed Install
+Success
+Performing Streamed Install
+Success
+Sun Dec 27 15:02:52 +08 2026
+Starting: Intent { cmp=test.fitbit.writer/com.ozkan.sleepwriter.Main (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: test.fitbit.writer/com.ozkan.sleepwriter.Main
+TotalTime: 2301
+WaitTime: 2314
+Complete
+12-27 15:02:55.610  3809  3809 I SLEEPTEST: yazildi 669
+Package com.google.android.apps.nexuslauncher new state: disabled-user
+== 1 simge yolu: Google Health kendiliginden acilmali
+Starting: Intent { cmp=com.ozkan.widgets/.sleep.SleepActivity (has extras) }
+    topResumedActivity=ActivityRecord{d0983d1 u0 test.fitbit.writer/com.ozkan.sleepwriter.Main t12}
+  JOB #u0a209/7302: f658d1a com.ozkan.widgets/.sleep.SleepSyncJob
+== 2 geri: uyku ekrani, gece hala yok, tekrar acmamali
+    topResumedActivity=ActivityRecord{ed02ddc u0 com.ozkan.widgets/.sleep.SleepActivity t11}
+== 3 dugme
+dugme [682,632][1017,769] -> 849 700
+    topResumedActivity=ActivityRecord{5c0c11c u0 test.fitbit.writer/com.ozkan.sleepwriter.Main t13}
+== 4 geri: gece gelmeli
+    topResumedActivity=ActivityRecord{ed02ddc u0 com.ozkan.widgets/.sleep.SleepActivity t11}
+    <int name="read_records" value="14" />
+    <long name="fitbit_last" value="1798327500000" />
+    <string name="read_error"></string>
+== 5 gece varken dugme: ekranda kalmali
+dugme [682,580][1017,717] -> 849 648
+    topResumedActivity=ActivityRecord{ed02ddc u0 com.ozkan.widgets/.sleep.SleepActivity t11}
+== 6 dalga
+Starting: Intent { cmp=com.ozkan.widgets/.wave.WaveActivity }
+Status: ok
+LaunchState: WARM
+Activity: com.ozkan.widgets/.wave.WaveActivity
+TotalTime: 419
+WaitTime: 422
+Complete
+    topResumedActivity=ActivityRecord{869a74e u0 com.ozkan.widgets/.wave.WaveActivity t14}
+dugme [682,1110][1017,1247] -> 849 1178
+    topResumedActivity=ActivityRecord{869a74e u0 com.ozkan.widgets/.wave.WaveActivity t14}
+== bitti
+== kaydirma
+4071
+Total frames rendered: 151
+Janky frames: 128 (84.77%)
+Janky frames (legacy): 138 (91.39%)
+Broadcasting: Intent { act=com.ozkan.widgets.wave.TICK flg=0x400000 cmp=com.ozkan.widgets/.wave.WaveWidgetProvider }
+Broadcast completed: result=0
+== prefs
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <long name="read_at" value="1798355050246" />
+    <string name="source">test.fitbit.writer</string>
+    <string name="steps">2995248:124,2995249:124,2995250:124,2995251:124,2995252:124,2995253:104,2995254:44,2995255:44,2995256:44,2995257:44,2995258:44,2995259:37,2995260:41,2995261:41,2995262:41,2995263:41,2995264:41,2995265:34,2995266:15,2995267:15,2995268:15,2995269:15,2995270:15,2995271:13,2995272:22,2995273:22,2995274:22,2995275:22,2995276:22,2995277:18,2995278:414,2995279:414,2995280:414,299
+</map>
+Starting: Intent { cmp=com.ozkan.widgets/.wave.WaveActivity }
+Status: ok
+LaunchState: WARM
+Activity: com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity
+TotalTime: 1023
+WaitTime: 1030
+Complete
+== hatalar
