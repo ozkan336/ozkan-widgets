@@ -110,6 +110,8 @@ public class RenderTest {
         sheet("7-gecoldu", state(3, 480, 430, false), 1f, true, 1f);
         sheet("8-veriyok", state(12, 0, 0, true), 1f, false, 1f);
         sheet("9-izin", state(12, 0, 0, true), 1f, false, 1f);
+        sheet("10-sabah-gelmedi", state(6.5, 510, 430, false), 1f, false, 1.1f);
+        sheet("11-sabah-tahmini", state(8, 510, 430, false), 1f, false, 1.1f);
         System.out.println("SORUN SAYISI " + problems);
     }
 }

@@ -20,7 +20,7 @@ public class Main extends Activity {
             Instant start = LocalDate.now(z).minusDays(i).atTime(0, 30).atZone(z).toInstant();
             int asleep = fitbit ? 400 + rnd.nextInt(90) : 600; // Health Sync'in uykusu alınmamalı
             Instant end = start.plusSeconds(asleep * 60L), mid = start.plusSeconds(asleep * 36L);
-            if (end.isBefore(now)) out.add(new SleepSessionRecord.Builder(meta(), start, end).setStages(List.of(
+            if (end.isBefore(now) && (i > 0 || !getIntent().getBooleanExtra("skip", false))) out.add(new SleepSessionRecord.Builder(meta(), start, end).setStages(List.of(
                 new SleepSessionRecord.Stage(start, mid, SleepSessionRecord.StageType.STAGE_TYPE_SLEEPING_LIGHT),
                 new SleepSessionRecord.Stage(mid, end, SleepSessionRecord.StageType.STAGE_TYPE_SLEEPING_REM))).build());
             Instant night = start.plusSeconds(7200);
