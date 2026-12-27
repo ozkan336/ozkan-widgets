@@ -11,13 +11,10 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
 import android.os.SystemClock;
 import android.text.Layout;
 import android.text.StaticLayout;
 import android.text.TextPaint;
-import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
@@ -26,7 +23,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import com.ozkan.widgets.R;
-import com.ozkan.widgets.sleep.SleepBridge;
+import com.ozkan.widgets.sleep.SyncRow;
 
 import java.util.TimeZone;
 
@@ -38,14 +35,34 @@ public class WaveActivity extends Activity {
         "Yaratıcı iş ya da spor için ikinci şans.", "Işığı ve ekranı kıs.", "En kolay uyuyacağın saat."};
 
     private LinearLayout page;
-    private boolean asked, busy;
+    private boolean asked;
     private long askedAt;
-    /** Gece gelmediyse ekran açıkken 5 saniyede bir, en çok 3 dakika yeniden bakılır. */
-    private static final int AGAIN = 5000, TRIES = 36;
-    private final Handler clock = new Handler(Looper.getMainLooper());
-    private final Runnable look = this::look;
-    private int tries;
-    private boolean noApp;
+    private final SyncRow row = new SyncRow(this, new SyncRow.Page() {
+        @Override
+        public boolean waiting() {
+            long now = System.currentTimeMillis();
+            WaveModel.Wave w = WaveWidgetProvider.wave(WaveActivity.this, now);
+            return !w.ready || w.waiting(now);
+        }
+
+        @Override
+        public void read(Runnable then) {
+            WaveHealth.sync(WaveActivity.this, true, () -> {
+                WaveWidgetProvider.updateAll(WaveActivity.this);
+                then.run();
+            });
+        }
+
+        @Override
+        public void opened() {
+            WaveSyncJob.soon(WaveActivity.this);
+        }
+
+        @Override
+        public void draw() {
+            WaveActivity.this.draw();
+        }
+    });
 
     @Override
     protected void onCreate(Bundle state) {
@@ -78,88 +95,13 @@ public class WaveActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        tries = TRIES;
-        draw();
-        sync();
+        row.resume();
     }
 
     @Override
     protected void onPause() {
         super.onPause();
-        clock.removeCallbacks(look);
-        tries = 0;
-    }
-
-    private void sync() {
-        if (busy) return;
-        busy = true;
-        WaveHealth.sync(this, true, () -> {
-            busy = false;
-            WaveWidgetProvider.updateAll(this);
-            if (isDestroyed()) return;
-            draw();
-            next();
-        });
-        draw();
-    }
-
-    private void next() {
-        clock.removeCallbacks(look);
-        long now = System.currentTimeMillis();
-        if (tries > 0 && has(SLEEP) && WaveWidgetProvider.wave(this, now).waiting(now)) clock.postDelayed(look, AGAIN);
-    }
-
-    /** Sadece uykuya bakar. Yeni kayıt geldiyse adımları da okuyup her şeyi yeniler. */
-    private void look() {
-        tries--;
-        if (busy || Build.VERSION.SDK_INT < 34) return;
-        long before = SleepBridge.fitbitLast(this);
-        SleepBridge.sync(this, () -> {
-            if (isDestroyed()) return;
-            if (SleepBridge.fitbitLast(this) != before) sync();
-            else next();
-        });
-    }
-
-    /** Health Connect'e yazan Google Health'tir, onu ancak açılınca çalıştırabiliriz. Dönünce onResume yeniden bakar. */
-    private void openFitbit() {
-        try {
-            Intent app = getPackageManager().getLaunchIntentForPackage(SleepBridge.fitbitApp(this));
-            if (app == null) throw new IllegalStateException("app bulunamadı"); // adı manifest'teki <queries> içinde olmalı
-            startActivity(app);
-            noApp = false;
-            WaveSyncJob.soon(this);
-        } catch (RuntimeException e) {
-            Log.w("WaveActivity", "Google Health açılamadı", e);
-            noApp = true;
-            draw();
-        }
-    }
-
-    /** Dalganın altındaki satır: solda son durum, sağda düğme. */
-    private void syncRow(boolean waiting, long now) {
-        long last = SleepBridge.fitbitLast(this), read = SleepBridge.readAt(this);
-        String error = SleepBridge.readError(this), state;
-        if (noApp) state = "Google Health açılamadı, elle açıp geri dön.";
-        else if (!error.isEmpty()) state = "Health Connect okunamadı (" + error + ").";
-        else if (!waiting) state = "Dün gece alındı. Son bakış " + WaveText.clock(read) + ".";
-        else if (last > 0 && WaveText.day(last) == WaveText.day(now)) state = "Fitbit'in bugünkü kaydı 2 saatten kısa, gece sayılmadı.";
-        else state = "Dün gece Health Connect'e henüz yazılmamış. Düğme Google Health'i açar, dönünce ben alırım.";
-        LinearLayout row = new LinearLayout(this);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.addView(text(state, 14, R.color.sleep_soft, false), new LinearLayout.LayoutParams(0, -2, 1));
-        TextView b = button(busy ? "Bakıyor" : "Senkronize et", v -> {
-            if (busy) return;
-            tries = TRIES;
-            if (waiting && error.isEmpty()) openFitbit();
-            else sync();
-        });
-        b.setTextSize(15);
-        b.setPadding(dp(18), 0, dp(18), 0);
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, -2);
-        p.leftMargin = dp(16);
-        row.addView(b, p);
-        add(row, 20);
+        row.pause();
     }
 
     /** İzinler öteki widget'larla ortak: açıksa hiçbir şey sorulmaz. */
@@ -183,7 +125,7 @@ public class WaveActivity extends Activity {
         // İki kez reddedilen izni sistem pencere açmadan geri çevirir: o zaman ayar sayfası açılır.
         else if ((code == 1 ? !has(SLEEP) || !has(WaveHealth.STEPS) : !has(BACKGROUND)) && took < 700) manage();
         draw();
-        sync();
+        row.sync();
     }
 
     private void manage() {
@@ -220,7 +162,7 @@ public class WaveActivity extends Activity {
             add(text("Arka plan izni kapalı: yeni gece sadece buraya girince okunur.", 15, R.color.sleep_accent, false), 20);
             add(button("Arka plan iznini aç", v -> again()), 12);
         }
-        if (allowed) syncRow(!w.ready || w.waiting(now), now);
+        if (allowed) add(row.view(), 20);
         if (!w.ready) return;
 
         int phase = w.phase(now);

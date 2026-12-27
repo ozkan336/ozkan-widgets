@@ -85,7 +85,8 @@ atlama veya silme.
   - **Uyku borcu widget'ı native'dir** (`native/android/java/sleep/`): `SleepHealth` Health Connect'i
     okur (Android 14+ sistem API'si, kütüphane yok), `SleepStore` 14 gecelik borcu hesaplar,
     `SleepSyncJob` ~15 dakikada bir bakar, `SleepActivity` izin + ayar ekranı. 8 düzen,
-    `native/gen_sleep_layouts.py` ile üretilir.
+    `native/gen_sleep_layouts.py` ile üretilir. "Senkronize et" satırı (`SyncRow`) bu ekranla dalga ekranında ortaktır;
+    uzun ve büyük boydaki yenile simgesi de gece eksikse aynı yoldan Google Health'i açar.
   - **"Yorgun musun?" widget'ı native'dir** (`native/android/java/why/`): eski enerji widget'ının yerini aldı. Akinator gibi
     iki kart gösterir (en az 2, en çok 5), sonunda olası sebep + tek öneri söyler. Yapay zekâ yok.
     `WhyModel` saf Java'dır (Android yok, düz `javac` ile test edilir). Sebepler, kartlar ve ağırlıklar
