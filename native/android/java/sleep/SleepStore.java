@@ -93,6 +93,19 @@ public final class SleepStore {
             .putString("read_sources", sources).putString("read_error", error).apply();
     }
 
+    /** Fitbit'in Health Connect'e yazdığı en yeni uykunun bitişi ve yazan uygulama. Kayıt yoksa eldeki kalır. */
+    static void fitbitLast(Context c, String app, long end) {
+        prefs(c).edit().putString("fitbit_app", app).putLong("fitbit_last", end).apply();
+    }
+
+    static String fitbitApp(Context c) {
+        return prefs(c).getString("fitbit_app", "com.fitbit.FitbitMobile");
+    }
+
+    static long fitbitLast(Context c) {
+        return prefs(c).getLong("fitbit_last", 0);
+    }
+
     static long readAt(Context c) {
         return prefs(c).getLong("read_at", 0);
     }

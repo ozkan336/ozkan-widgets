@@ -21,6 +21,26 @@ public final class SleepBridge {
         SleepHealth.sync(c, (ok, changed) -> then.run());
     }
 
+    /** Son okuma ne zaman denendi, ms; hiç denenmediyse 0. */
+    public static long readAt(Context c) {
+        return SleepStore.readAt(c);
+    }
+
+    /** Son okumanın hatası, yoksa boş. */
+    public static String readError(Context c) {
+        return SleepStore.readError(c);
+    }
+
+    /** Uykuyu yazan Fitbit uygulaması (Google Health). */
+    public static String fitbitApp(Context c) {
+        return SleepStore.fitbitApp(c);
+    }
+
+    /** Fitbit'in Health Connect'e yazdığı en yeni uykunun bitişi, ms; yoksa 0. */
+    public static long fitbitLast(Context c) {
+        return SleepStore.fitbitLast(c);
+    }
+
     public static int need(Context c) {
         return SleepStore.need(c);
     }

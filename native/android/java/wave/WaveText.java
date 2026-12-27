@@ -15,7 +15,12 @@ final class WaveText {
 
     /** Üstteki küçük satır: neredesin ya da neye kaldı. */
     static String line(WaveModel.Wave w, long now) {
-        return where(w, now) + (w.fresh ? "" : ", tahmini");
+        return morning(w, now) ? "Fitbit bekleniyor" : where(w, now) + (w.fresh ? "" : ", tahmini");
+    }
+
+    /** Uyku saati çoktan geçti, gecenin kaydı yok: "Yat artık" demenin anlamı kalmadı. */
+    private static boolean morning(WaveModel.Wave w, long now) {
+        return w.phase(now) == WaveModel.LATE && w.waiting(now) && now > w.from[WaveModel.LATE] + 3 * WaveModel.HOUR;
     }
 
     private static String where(WaveModel.Wave w, long now) {
@@ -32,7 +37,7 @@ final class WaveText {
     static String hero(WaveModel.Wave w, long now) {
         int p = w.phase(now);
         if (p == WaveModel.WINDOW) return "Yatma vakti";
-        if (p == WaveModel.LATE) return "Yat artık";
+        if (p == WaveModel.LATE) return morning(w, now) ? "Günaydın" : "Yat artık";
         if (p == WaveModel.PEAK || p == WaveModel.DIP || p == WaveModel.EVENING) return left(w.from[p + 1] - now) + " daha";
         return left(w.from[next(w, now)] - now);
     }
@@ -52,6 +57,10 @@ final class WaveText {
     static String clock(long at) {
         ZonedDateTime t = Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault());
         return String.format(Locale.ROOT, "%02d:%02d", t.getHour(), t.getMinute());
+    }
+
+    static long day(long at) {
+        return Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault()).toLocalDate().toEpochDay();
     }
 
     static String span(WaveModel.Wave w, int phase) {

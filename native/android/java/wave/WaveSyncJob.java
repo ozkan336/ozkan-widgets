@@ -11,7 +11,7 @@ import com.ozkan.widgets.sleep.SleepBridge;
 
 /** Yaklaşık 15 dakikada bir yeni gece geldi mi diye bakar, saatte bir adımları da okur. Dalganın ilerlemesi buna bağlı değildir (WaveWidgetProvider.TICK). */
 public class WaveSyncJob extends JobService {
-    private static final int ID = 7306, NOW = 7307;
+    private static final int ID = 7306, NOW = 7307, SOON = 7308;
 
     static void ensure(Context c) {
         JobScheduler js = c.getSystemService(JobScheduler.class);
@@ -22,6 +22,12 @@ public class WaveSyncJob extends JobService {
     static void now(Context c) {
         JobScheduler js = c.getSystemService(JobScheduler.class);
         if (js != null) js.schedule(new JobInfo.Builder(NOW, new ComponentName(c, WaveSyncJob.class)).setMinimumLatency(500).setOverrideDeadline(5000).build());
+    }
+
+    /** Google Health açıldı: bir dakika sonra da bak, bizim ekrana dönülmese bile widget yenilensin. */
+    static void soon(Context c) {
+        JobScheduler js = c.getSystemService(JobScheduler.class);
+        if (js != null) js.schedule(new JobInfo.Builder(SOON, new ComponentName(c, WaveSyncJob.class)).setMinimumLatency(WaveModel.MIN).setOverrideDeadline(2 * WaveModel.MIN).build());
     }
 
     static void cancel(Context c) {

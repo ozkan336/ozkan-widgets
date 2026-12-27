@@ -159,6 +159,9 @@ final class SleepHealth {
                         TreeSet<Long> fitbitDays = new TreeSet<>();
                         Map<Long, SleepStore.Night> nights = nightsOf(sessions, zone, fitbitDays);
                         SleepStore.fitbitDays(c, fitbitDays);
+                        Session last = null;
+                        for (Session s : sessions) if (s.source.contains("fitbit") && (last == null || s.end.isAfter(last.end))) last = s;
+                        if (last != null) SleepStore.fitbitLast(c, last.source, last.end.toEpochMilli());
                         TreeSet<String> sources = new TreeSet<>();
                         for (Session s : sessions) sources.add(s.source.contains("fitbit") ? "Google Health" : s.source);
                         SleepStore.trace(c, sessions.size(), String.join(", ", sources), "");
