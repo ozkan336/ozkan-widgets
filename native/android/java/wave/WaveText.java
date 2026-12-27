@@ -15,7 +15,9 @@ final class WaveText {
 
     /** Üstteki küçük satır: neredesin ya da neye kaldı. */
     static String line(WaveModel.Wave w, long now) {
-        return morning(w, now) ? "Fitbit bekleniyor" : where(w, now) + (w.fresh ? "" : ", tahmini");
+        if (morning(w, now)) return "Fitbit bekleniyor";
+        String where = where(w, now);
+        return w.fresh ? where : where.endsWith(" kalan") ? where.replace(" kalan", " tahmini") : where + ", tahmini";
     }
 
     /** Uyku saati çoktan geçti, gecenin kaydı yok: "Yat artık" demenin anlamı kalmadı. */

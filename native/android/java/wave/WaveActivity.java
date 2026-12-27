@@ -17,6 +17,7 @@ import android.os.SystemClock;
 import android.text.Layout;
 import android.text.StaticLayout;
 import android.text.TextPaint;
+import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
@@ -127,6 +128,7 @@ public class WaveActivity extends Activity {
             noApp = false;
             WaveSyncJob.soon(this);
         } catch (RuntimeException e) {
+            Log.w("WaveActivity", "Google Health açılamadı", e);
             noApp = true;
             draw();
         }
