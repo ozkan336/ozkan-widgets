@@ -124,7 +124,9 @@ public class WaveActivity extends Activity {
     /** Health Connect'e yazan Google Health'tir, onu ancak açılınca çalıştırabiliriz. Dönünce onResume yeniden bakar. */
     private void openFitbit() {
         try {
-            startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setPackage(SleepBridge.fitbitApp(this)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            Intent app = getPackageManager().getLaunchIntentForPackage(SleepBridge.fitbitApp(this));
+            if (app == null) throw new IllegalStateException("app bulunamadı"); // adı manifest'teki <queries> içinde olmalı
+            startActivity(app);
             noApp = false;
             WaveSyncJob.soon(this);
         } catch (RuntimeException e) {

@@ -192,6 +192,13 @@ function withComponents(config) {
       });
     }
 
+    // Dalga ekranındaki "Senkronize et" Google Health'i açar. İzin değildir: sadece bu tek app'in kurulu olduğunu görebiliriz.
+    const manifest = cfg.modResults.manifest;
+    manifest.queries = manifest.queries ?? [];
+    if (!manifest.queries.some((q) => (q.package ?? []).some((p) => p.$['android:name'] === 'com.fitbit.FitbitMobile'))) {
+      manifest.queries.push({ package: [{ $: { 'android:name': 'com.fitbit.FitbitMobile' } }] });
+    }
+
     app.service = app.service ?? [];
     if (!app.service.some((x) => x.$['android:name'] === '.sleep.SleepSyncJob')) {
       app.service.push({

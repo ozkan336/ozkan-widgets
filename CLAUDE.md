@@ -109,6 +109,7 @@ atlama veya silme.
     yavaşlama, uyku) eğrinin tepelerinden çıkar, elle konmaz; geç kalkınca sabah zirvesi "uykuda geçti" olabilir. Az uyuyunca alçalır. Tahmindir, ölçüm değil.
     Fitbit gecesi gecikince: her zamanki kalkışa 1 saat kala bugünün tahmini çizilir ("tahmini" yazar), daha erken sabah "Fitbit bekleniyor / Günaydın" yazar.
     Ekrandaki "Senkronize et" (Özkan istedi, 27 Aralık 2026) gece gelmediyse Google Health'i açar, çünkü Health Connect'e o yazar, biz yazdıramayız; dönünce 5 saniyede bir bakılır.
+    Açabilmek için manifest'te tek app'lik `<queries>` var (`com.fitbit.FitbitMobile`); izin değildir, başka app ekleme, QUERY_ALL_PACKAGES'a çevirme.
     Widget'ın üstüne soru, düğme, skor koyma. Görünüm Özkan'ın uzun uzun seçtiği tasarımdır (26 Aralık 2026), sormadan değiştirme: lacivert zemin (`wave_ground`), sol köşeden dilimin
     renginde ışık (zirve sarı turuncu ağırlıklı ve en canlı, dip mercan, uyku mor), kenardan kenara eğri, çizginin altında ışığı geçiren iki yakın ton, sadece içinde olunan
     dilimin çizgisi parlak, altta ad + başlangıç + bitiş alt alta. Dilimlerin arasına çizgi/boşluk/yuvarlatma koyma, sağ üste ikinci bilgi koyma. Biçim ve renkler `WaveShape`
