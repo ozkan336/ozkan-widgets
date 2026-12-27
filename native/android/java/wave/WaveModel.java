@@ -54,6 +54,11 @@ final class WaveModel {
             return p;
         }
 
+        /** Sabah oldu ama gecenin kaydı gelmedi: ya hâlâ dünün dalgası duruyor ya da bugünkü tahminle çizildi. */
+        boolean waiting(long now) {
+            return !fresh || now > from[LATE] + 3 * HOUR;
+        }
+
         boolean has(int phase) {
             return from[phase + 1] > from[phase];
         }
@@ -88,9 +93,9 @@ final class WaveModel {
         double usualWake = median(wakes);
         int usualAsleep = (int) Math.round(median(lengths));
 
-        // Bugünün gecesi gelmediyse: her zamanki kalkışa yarım saat geçene kadar dün sürüyor demektir, sonra her zamanki kalkış varsayılır.
+        // Bugünün gecesi gelmediyse: her zamanki kalkışa bir saat kalana kadar dün sürüyor demektir, sonra her zamanki kalkış varsayılır.
         long day = today;
-        if (!all.containsKey(today) && now < today * DAY - offset + (long) ((usualWake + 30) * MIN)) day = today - 1;
+        if (!all.containsKey(today) && now < today * DAY - offset + (long) ((usualWake - 60) * MIN)) day = today - 1;
         w.fresh = all.containsKey(day);
 
         // Üç hafta: eksik geceler ve verinin öncesi her zamanki gece sayılır.

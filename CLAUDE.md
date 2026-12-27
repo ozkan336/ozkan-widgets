@@ -107,7 +107,9 @@ atlama veya silme.
     (Jewett 1999, ışık yerine adım: Huang 2021); adımı olan 5 gün yoksa saat SAFTE'nin kendi uyku kuralından gelir. Eğriyi `WaveSafte` çizer: Rise'ın
     üstüne kurulu olduğunu söylediği SAFTE modeli (US7207938B2, süresi dolmuş). İkisinin de sabitlerini elleme. Dilimler (mahmurluk, zirve, dip, 2. zirve,
     yavaşlama, uyku) eğrinin tepelerinden çıkar, elle konmaz; geç kalkınca sabah zirvesi "uykuda geçti" olabilir. Az uyuyunca alçalır. Tahmindir, ölçüm değil.
-    Soru, düğme, skor koyma. Görünüm Özkan'ın uzun uzun seçtiği tasarımdır (26 Aralık 2026), sormadan değiştirme: lacivert zemin (`wave_ground`), sol köşeden dilimin
+    Fitbit gecesi gecikince: her zamanki kalkışa 1 saat kala bugünün tahmini çizilir ("tahmini" yazar), daha erken sabah "Fitbit bekleniyor / Günaydın" yazar.
+    Ekrandaki "Senkronize et" (Özkan istedi, 27 Aralık 2026) gece gelmediyse Google Health'i açar, çünkü Health Connect'e o yazar, biz yazdıramayız; dönünce 5 saniyede bir bakılır.
+    Widget'ın üstüne soru, düğme, skor koyma. Görünüm Özkan'ın uzun uzun seçtiği tasarımdır (26 Aralık 2026), sormadan değiştirme: lacivert zemin (`wave_ground`), sol köşeden dilimin
     renginde ışık (zirve sarı turuncu ağırlıklı ve en canlı, dip mercan, uyku mor), kenardan kenara eğri, çizginin altında ışığı geçiren iki yakın ton, sadece içinde olunan
     dilimin çizgisi parlak, altta ad + başlangıç + bitiş alt alta. Dilimlerin arasına çizgi/boşluk/yuvarlatma koyma, sağ üste ikinci bilgi koyma. Biçim ve renkler `WaveShape`
     (saf Java), çizim `WaveDraw`. İki resim: `wave_glow` tam boy, `wave_chart` alta yaslı ve yüksekliği dp olarak verilir (esnetme, nokta ve yazı ezilir). Nokta 5 dakikada bir,
